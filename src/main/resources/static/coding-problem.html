@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problem · Sankalan</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav id="nav" class="nav"></nav>
+
+<div class="solve-layout">
+    <section class="problem-pane">
+        <div class="tabs">
+            <button class="active" data-tab="desc">Description</button>
+            <button data-tab="subs">My submissions</button>
+        </div>
+        <div class="problem-body" id="tab-desc">
+            <div class="breadcrumb"><a href="/subjects.html?type=coding">Coding</a> / <a id="topic-link"></a></div>
+            <h2 id="title">Loading…</h2>
+            <div style="margin-bottom:14px"><span class="badge" id="difficulty"></span></div>
+            <div class="statement" id="statement"></div>
+            <div id="samples"></div>
+        </div>
+        <div class="problem-body hidden" id="tab-subs"></div>
+    </section>
+
+    <section class="code-pane">
+        <div class="ide-bar">
+            <select id="language" aria-label="Language"></select>
+            <span class="title"></span>
+            <button id="reset" class="btn small ghost" title="Restore the starter template">Reset</button>
+            <button id="run" class="btn small ghost" title="Run with custom input (Ctrl+Enter)">&#9654; Run</button>
+            <button id="submit" class="btn small success">Submit</button>
+        </div>
+        <div class="editor-pane">
+            <div id="editor" class="editor-host"></div>
+            <textarea id="fallback-editor" class="editor-fallback" spellcheck="false" hidden></textarea>
+        </div>
+        <div class="console">
+            <div class="dark-title">
+                Custom input &nbsp;/&nbsp; Result <span id="status" class="status">Idle</span>
+                <span id="timing" class="timing"></span>
+            </div>
+            <div class="console-body">
+                <textarea id="stdin" spellcheck="false" placeholder="Custom input for Run"></textarea>
+                <pre id="output" class="output">Run executes your code with the custom input.
+Submit judges it against all test cases.</pre>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/editor.js"></script>
+<script src="/js/run-output.js"></script>
+<script src="/js/coding-problem.js"></script>
+</body>
+</html>

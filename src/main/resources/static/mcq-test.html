@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test · Sankalan</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav id="nav" class="nav"></nav>
+
+<div class="exam-bar">
+    <h2 id="subject-name">Loading…</h2>
+    <span class="muted" id="progress-text"></span>
+    <span class="timer" id="timer">--:--</span>
+</div>
+
+<main class="page">
+    <!-- Test -->
+    <div class="exam-layout" id="exam">
+        <section class="card">
+            <div class="question-no" id="q-no"></div>
+            <div class="question-text" id="q-text"></div>
+            <div id="q-options"></div>
+            <div class="exam-nav">
+                <button class="btn ghost" id="prev">← Previous</button>
+                <button class="btn ghost" id="clear">Clear response</button>
+                <button class="btn ghost" id="mark">Mark for review</button>
+                <span class="spacer"></span>
+                <button class="btn primary" id="next">Save &amp; Next →</button>
+            </div>
+        </section>
+        <aside class="card">
+            <h2>Questions</h2>
+            <div class="palette" id="palette"></div>
+            <div class="legend">
+                <span class="l-answered">Answered</span>
+                <span class="l-marked">Marked for review</span>
+                <span>Not answered</span>
+            </div>
+            <button class="btn success block" id="submit" style="margin-top:18px">Submit test</button>
+        </aside>
+    </div>
+
+    <!-- Result -->
+    <div class="container hidden" id="result">
+        <div class="card">
+            <h2>Your result</h2>
+            <div class="score-grid" id="score"></div>
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+                <a class="btn primary" id="retry">Retake test</a>
+                <a class="btn ghost" id="back">Back to subject</a>
+                <a class="btn ghost" href="/subjects.html?type=mcq">All subjects</a>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Answer review</h2>
+            <div id="review"></div>
+        </div>
+    </div>
+</main>
+
+<script src="/js/common.js"></script>
+<script src="/js/mcq-test.js"></script>
+</body>
+</html>

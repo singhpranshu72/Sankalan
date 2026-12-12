@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topic · Sankalan</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav id="nav" class="nav"></nav>
+
+<main class="page">
+    <div class="container">
+        <div class="breadcrumb"><a href="/subjects.html?type=coding">Coding</a> / <span id="crumb"></span></div>
+        <div class="page-head">
+            <div>
+                <h1 id="name"></h1>
+                <p id="desc"></p>
+            </div>
+            <button class="btn admin hidden" id="add-p">+ New problem</button>
+        </div>
+
+        <div class="toolbar">
+            <input type="search" id="search" placeholder="Search problems…">
+            <select id="difficulty" style="width:auto">
+                <option value="">All difficulties</option>
+                <option value="EASY">Easy</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HARD">Hard</option>
+            </select>
+            <span class="muted" id="summary"></span>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden">
+            <table class="table" id="table">
+                <thead><tr><th style="width:60px">#</th><th>Title</th><th style="width:120px">Difficulty</th>
+                    <th style="width:110px">Status</th><th style="width:170px" id="actions-head" class="hidden"></th></tr></thead>
+                <tbody id="rows"></tbody>
+            </table>
+            <div class="empty hidden" id="empty"></div>
+        </div>
+    </div>
+</main>
+
+<script src="/js/common.js"></script>
+<script src="/js/coding-topic.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: sankalan
+  config:
+    # Machine-specific secrets (DB password, admin key) live in application-local.yml in the
+    # project root. That file is git-ignored; copy application-local.example.yml to create it.
+    import: optional:file:./application-local.yml
+  datasource:
+    # The database is created automatically on first connect if it doesn't exist.
+    url: ${DB_URL:jdbc:mysql://localhost:3306/sankalan?createDatabaseIfNotExist=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+playground:
+  compile-timeout-seconds: 20
+  run-timeout-seconds: 10
+  max-output-bytes: 65536
+  max-concurrent-runs: 4
+  max-code-length: 100000
+  # Secret that must be entered to register an ADMIN account (blank = admin signup disabled).
+  admin-signup-key: ${ADMIN_SIGNUP_KEY:}
+  # Override toolchain executables if they are not on PATH, e.g.
+  # commands:
+  #   gcc: C:/MinGW/bin/gcc.exe
+  #   gpp: C:/MinGW/bin/g++.exe
+  #   python: python3
+  #   node: node
+  commands: {}

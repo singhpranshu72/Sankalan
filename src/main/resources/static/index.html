@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home · Sankalan</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav id="nav" class="nav"></nav>
+
+<div class="ide">
+    <div class="ide-bar">
+        <span class="title">Practice IDE: write, compile and run your own code</span>
+        <select id="language" aria-label="Language"></select>
+        <span id="version" class="version"></span>
+        <button id="reset" class="btn small ghost" title="Restore the starter template">Reset</button>
+        <button id="run" class="btn small primary" title="Ctrl+Enter">&#9654; Run</button>
+    </div>
+    <div class="ide-layout">
+        <section class="editor-pane">
+            <div id="editor" class="editor-host"></div>
+            <textarea id="fallback-editor" class="editor-fallback" spellcheck="false" hidden></textarea>
+        </section>
+        <section class="side-pane">
+            <div class="dark-panel stdin">
+                <div class="dark-title">Input (stdin)</div>
+                <textarea id="stdin" spellcheck="false" placeholder="Text passed to your program's standard input"></textarea>
+            </div>
+            <div class="dark-panel out">
+                <div class="dark-title">
+                    Output <span id="status" class="status">Idle</span>
+                    <span id="timing" class="timing"></span>
+                </div>
+                <pre id="output" class="output">Press Run (or Ctrl+Enter) to compile and execute your code.</pre>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/editor.js"></script>
+<script src="/js/run-output.js"></script>
+<script src="/js/ide.js"></script>
+</body>
+</html>

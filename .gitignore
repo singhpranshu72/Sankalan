@@ -1,0 +1,17 @@
+# Build output
+target/
+
+# Local secrets
+application-local.yml
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Tool artifacts (browser test screenshots/snapshots)
+.playwright-mcp/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign up · Sankalan</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="auth">
+<div class="auth-card">
+    <div class="auth-header">
+        <div class="logo-circle">&lt;/&gt;</div>
+        <div class="brand-name">Sankalan</div>
+        <h1 id="title">Student Registration</h1>
+        <p>Create your account to practise MCQs and coding</p>
+    </div>
+
+    <div class="role-tabs" role="tablist">
+        <button type="button" data-role="STUDENT" class="active">Student</button>
+        <button type="button" data-role="ADMIN">Admin</button>
+    </div>
+
+    <form class="auth-body" id="signup-form" novalidate>
+        <div id="error" class="error-box hidden"></div>
+        <label class="field">
+            <span>Full name</span>
+            <input type="text" id="fullName" autocomplete="name" maxlength="100" required>
+        </label>
+        <label class="field">
+            <span>Username</span>
+            <input type="text" id="username" autocomplete="username" maxlength="30" required
+                   placeholder="letters, digits, _ or .">
+        </label>
+        <label class="field">
+            <span>Email</span>
+            <input type="email" id="email" autocomplete="email" maxlength="120" required>
+        </label>
+        <label class="field">
+            <span>Password</span>
+            <div class="password-wrap">
+                <input type="password" id="password" autocomplete="new-password" minlength="6" required>
+                <button type="button" id="toggle-pw">Show</button>
+            </div>
+        </label>
+        <label class="field">
+            <span>Confirm password</span>
+            <input type="password" id="confirm" autocomplete="new-password" required>
+        </label>
+        <label class="field hidden" id="admin-key-field">
+            <span>Admin registration key</span>
+            <input type="password" id="adminKey" autocomplete="off" placeholder="Provided by your institution">
+        </label>
+        <button type="submit" class="btn primary block" id="submit">Create account</button>
+        <div class="auth-footer">
+            Already have an account? <a href="/login.html" id="login-link">Sign in</a>
+        </div>
+    </form>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+    (() => {
+        let role = (App.param('role') || '').toUpperCase() === 'ADMIN' ? 'ADMIN' : 'STUDENT';
+        const errorEl = document.getElementById('error');
+        const tabs = document.querySelectorAll('.role-tabs button');
+        const $ = (id) => document.getElementById(id);
+
+        function setRole(r) {
+            role = r;
+            tabs.forEach((t) => t.classList.toggle('active', t.dataset.role === r));
+            document.body.classList.toggle('admin-mode', r === 'ADMIN');
+            $('title').textContent = r === 'ADMIN' ? 'Admin Registration' : 'Student Registration';
+            $('admin-key-field').classList.toggle('hidden', r !== 'ADMIN');
+            $('login-link').href = '/login.html' + (r === 'ADMIN' ? '?role=admin' : '');
+            errorEl.classList.add('hidden');
+        }
+        tabs.forEach((t) => t.addEventListener('click', () => setRole(t.dataset.role)));
+        setRole(role);
+
+        $('toggle-pw').addEventListener('click', (e) => {
+            const pw = $('password');
+            pw.type = pw.type === 'password' ? 'text' : 'password';
+            e.target.textContent = pw.type === 'password' ? 'Show' : 'Hide';
+        });
+
+        App.currentUser().then((u) => u && (location.href = '/'));
+
+        function fail(msg) {
+            errorEl.textContent = msg;
+            errorEl.classList.remove('hidden');
+        }
+
+        $('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const body = {
+                fullName: $('fullName').value.trim(),
+                username: $('username').value.trim(),
+                email: $('email').value.trim(),
+                password: $('password').value,
+                role,
+                adminKey: role === 'ADMIN' ? $('adminKey').value : null,
+            };
+            if (!body.fullName || !body.username || !body.email || !body.password) return fail('Please fill in all fields.');
+            if (!/^[A-Za-z0-9_.]{3,30}$/.test(body.username)) return fail('Username must be 3-30 letters, digits, "_" or ".".');
+            if (!/^\S+@\S+\.\S+$/.test(body.email)) return fail('Please enter a valid email address.');
+            if (body.password.length < 6) return fail('Password must be at least 6 characters.');
+            if (body.password !== $('confirm').value) return fail('Passwords do not match.');
+            if (role === 'ADMIN' && !body.adminKey) return fail('The admin registration key is required.');
+
+            const btn = $('submit');
+            btn.disabled = true;
+            btn.textContent = 'Creating account…';
+            try {
+                await App.api('/api/auth/signup', { method: 'POST', body });
+                location.href = '/';
+            } catch (err) {
+                fail(err.message);
+                btn.disabled = false;
+                btn.textContent = 'Create account';
+            }
+        });
+    })();
+</script>
+</body>
+</html>

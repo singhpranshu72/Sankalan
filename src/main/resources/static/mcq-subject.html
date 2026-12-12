@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subject · Sankalan</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav id="nav" class="nav"></nav>
+
+<main class="page">
+    <div class="container">
+        <div class="breadcrumb"><a href="/subjects.html?type=mcq">MCQ</a> / <span id="crumb"></span></div>
+        <div class="page-head">
+            <div>
+                <h1 id="name"></h1>
+                <p id="desc"></p>
+            </div>
+            <a class="btn primary" id="start">Start test →</a>
+        </div>
+
+        <div class="card">
+            <h2>Test details</h2>
+            <div class="score-grid" id="details"></div>
+        </div>
+
+        <div class="card" id="attempts-card">
+            <h2>My attempts</h2>
+            <div id="attempts"></div>
+        </div>
+
+        <div class="card hidden" id="admin-card">
+            <div class="page-head" style="margin-bottom:12px">
+                <h2 style="margin:0">Question bank <span class="muted" id="q-count"></span></h2>
+                <button class="btn admin" id="add-q">+ Add question</button>
+            </div>
+            <div id="questions"></div>
+        </div>
+    </div>
+</main>
+
+<script src="/js/common.js"></script>
+<script src="/js/mcq-subject.js"></script>
+</body>
+</html>
