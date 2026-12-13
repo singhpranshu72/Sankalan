@@ -29,6 +29,7 @@ public class CodingController {
     private final CodingService codingService;
 
     public CodingController(CodingService codingService) {
+
         this.codingService = codingService;
     }
 
