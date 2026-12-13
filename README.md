@@ -26,7 +26,7 @@ to support (languages whose toolchain isn't found are shown as "not installed").
 
 1. Create your local secrets file (it is git-ignored):
    ```
-   copy application-local.example.yml application-local.yml
+   copy application-local.example.properties application-local.properties
    ```
    and set your MySQL password and an admin registration key in it.
    Alternatively use the environment variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `ADMIN_SIGNUP_KEY`.
@@ -60,7 +60,7 @@ Tests use a separate `sankalan_test` database that is recreated each run.
 | `dto` | Request/response records, grouped by feature: `auth`, `subject`, `mcq`, `coding`, `execution` |
 | `exception` | `NotFoundException` (404), `UnauthorizedException` (401), `ForbiddenException` (403), `TooBusyException` (429) |
 | `security` | Spring Security config, user principal, user-details service |
-| `config` | `PlaygroundProperties` (application.yml settings) and `DataSeeder` |
+| `config` | `PlaygroundProperties` (`application.properties` settings) and `DataSeeder` |
 | `runner` | One compiler/interpreter integration per language |
 | `executor` | `ProcessExecutor`: runs a process with timeout, stdin and output limits |
 

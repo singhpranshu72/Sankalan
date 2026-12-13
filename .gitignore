@@ -2,7 +2,7 @@
 target/
 
 # Local secrets
-application-local.yml
+application-local.properties
 
 # IDE
 .idea/

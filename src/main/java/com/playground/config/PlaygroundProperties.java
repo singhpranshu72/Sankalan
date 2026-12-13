@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.Map;
 
 /**
- * Settings under the {@code playground.*} prefix in application.yml.
+ * Settings under the {@code playground.*} prefix in application.properties.
  *
  * @param compileTimeoutSeconds max time allowed for the compile step
  * @param runTimeoutSeconds     max wall-clock time allowed for the program to run
