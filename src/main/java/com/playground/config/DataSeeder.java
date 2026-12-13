@@ -39,6 +39,7 @@ public class DataSeeder implements ApplicationRunner {
         this.testCases = testCases;
     }
 
+
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
