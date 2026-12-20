@@ -82,13 +82,23 @@ public class JavaRunner extends AbstractProcessRunner {
         return new CompileResult(true, compileOutput, compileMs, cmd);
     }
 
-    static String findMainClass(String code) {
-        String stripped = code.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
-        Matcher m = PUBLIC_CLASS.matcher(stripped);
-        if (m.find()) return m.group(1);
-        m = ANY_CLASS.matcher(stripped);
+    /** Name of the class holding main: the first public type, else the first class; "Main" if none. */
+    public static String findMainClass(String code) {
+        Optional<String> pub = findPublicClass(code);
+        if (pub.isPresent()) return pub.get();
+        Matcher m = ANY_CLASS.matcher(stripComments(code));
         if (m.find()) return m.group(1);
         return "Main";
+    }
+
+    /** Name of the public top-level type, if any (it must match the file name). */
+    public static Optional<String> findPublicClass(String code) {
+        Matcher m = PUBLIC_CLASS.matcher(stripComments(code));
+        return m.find() ? Optional.of(m.group(1)) : Optional.empty();
+    }
+
+    private static String stripComments(String code) {
+        return code.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
     }
 
     @Override

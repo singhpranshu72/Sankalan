@@ -58,13 +58,14 @@
     for (const l of languages) {
         const opt = document.createElement('option');
         opt.value = l.id;
-        opt.textContent = l.available ? l.name : `${l.name} (not installed)`;
+        opt.textContent = l.available ? l.name : `${l.name} (unavailable)`;
         opt.disabled = !l.available;
         $('language').appendChild(opt);
     }
     const saved = localStorage.getItem('playground.language');
     const initial = languages.find((l) => l.id === saved && l.available) || languages.find((l) => l.available);
     if (initial) selectLanguage(initial.id);
+    else App.toast('Code execution is unavailable right now. ' + (languages[0] ? languages[0].version : ''), 'error');
     $('language').addEventListener('change', () => selectLanguage($('language').value));
     $('reset').addEventListener('click', () => {
         if (current && confirm('Replace your code with the starter template?')) editor.set(current.template);

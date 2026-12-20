@@ -3,121 +3,189 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign up · Sankalan</title>
+    <title>Create account · Sankalan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body class="auth">
-<div class="auth-card">
-    <div class="auth-header">
-        <div class="logo-circle">&lt;/&gt;</div>
-        <div class="brand-name">Sankalan</div>
-        <h1 id="title">Student Registration</h1>
-        <p>Create your account to practise MCQs and coding</p>
+<main class="auth-card">
+    <div class="auth-brand">
+        <span class="mark">Sankalan</span>
     </div>
 
-    <div class="role-tabs" role="tablist">
-        <button type="button" data-role="STUDENT" class="active">Student</button>
-        <button type="button" data-role="ADMIN">Admin</button>
+    <div class="role-switch" role="tablist" aria-label="Account type">
+        <span class="thumb" aria-hidden="true"></span>
+        <button type="button" role="tab" data-role="STUDENT" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+            Student
+        </button>
+        <button type="button" role="tab" data-role="ADMIN" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            Admin
+        </button>
     </div>
 
-    <form class="auth-body" id="signup-form" novalidate>
-        <div id="error" class="error-box hidden"></div>
-        <label class="field">
-            <span>Full name</span>
-            <input type="text" id="fullName" autocomplete="name" maxlength="100" required>
-        </label>
-        <label class="field">
-            <span>Username</span>
-            <input type="text" id="username" autocomplete="username" maxlength="30" required
-                   placeholder="letters, digits, _ or .">
-        </label>
-        <label class="field">
-            <span>Email</span>
-            <input type="email" id="email" autocomplete="email" maxlength="120" required>
-        </label>
-        <label class="field">
-            <span>Password</span>
-            <div class="password-wrap">
-                <input type="password" id="password" autocomplete="new-password" minlength="6" required>
-                <button type="button" id="toggle-pw">Show</button>
+    <div class="auth-title">
+        <h1>Create your account</h1>
+        <p id="subtitle">Takes a minute. You'll go straight to the practice IDE.</p>
+    </div>
+
+    <form id="signup-form" novalidate>
+        <div id="error" class="auth-error hidden" role="alert"></div>
+        <div class="f-group">
+            <div class="f-control">
+                <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <input type="text" id="fullName" placeholder=" " autocomplete="name" maxlength="100" required autofocus>
+                <label for="fullName">Full name</label>
             </div>
-        </label>
-        <label class="field">
-            <span>Confirm password</span>
-            <input type="password" id="confirm" autocomplete="new-password" required>
-        </label>
-        <label class="field hidden" id="admin-key-field">
-            <span>Admin registration key</span>
-            <input type="password" id="adminKey" autocomplete="off" placeholder="Provided by your institution">
-        </label>
-        <button type="submit" class="btn primary block" id="submit">Create account</button>
-        <div class="auth-footer">
-            Already have an account? <a href="/login.html" id="login-link">Sign in</a>
+            <p class="f-hint"></p>
         </div>
+        <div class="f-group">
+            <div class="f-control">
+                <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+                <input type="text" id="username" placeholder=" " autocomplete="username" maxlength="30" required spellcheck="false">
+                <label for="username">Username</label>
+            </div>
+            <p class="f-hint">3–30 letters, digits, _ or .</p>
+        </div>
+        <div class="f-group">
+            <div class="f-control">
+                <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+                <input type="email" id="email" placeholder=" " autocomplete="email" maxlength="120" required spellcheck="false">
+                <label for="email">Email</label>
+            </div>
+            <p class="f-hint"></p>
+        </div>
+        <div class="f-group">
+            <div class="f-control">
+                <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <input type="password" id="password" placeholder=" " autocomplete="new-password" minlength="6" required data-caps="pw-hint">
+                <label for="password">Password</label>
+                <button type="button" class="pw-toggle" data-for="password" aria-pressed="false" aria-label="Show password">
+                    <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.1M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>
+                </button>
+            </div>
+            <div class="strength" id="strength" data-score="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <p class="f-hint" id="pw-hint" aria-live="polite"></p>
+        </div>
+        <div class="f-group">
+            <div class="f-control">
+                <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <input type="password" id="confirm" placeholder=" " autocomplete="new-password" required>
+                <label for="confirm">Confirm password</label>
+                <button type="button" class="pw-toggle" data-for="confirm" aria-pressed="false" aria-label="Show password">
+                    <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.1M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>
+                </button>
+            </div>
+            <p class="f-hint" aria-live="polite"></p>
+        </div>
+        <div class="f-reveal" id="admin-key-field">
+            <div>
+                <div class="f-group">
+                    <div class="f-control">
+                        <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M15 8l2 2"/></svg>
+                        <input type="password" id="adminKey" placeholder=" " autocomplete="off" tabindex="-1">
+                        <label for="adminKey">Admin key</label>
+                    </div>
+                    <p class="f-hint"></p>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="auth-submit" id="submit"><span class="spinner" aria-hidden="true"></span><span class="label">Create account</span></button>
     </form>
-</div>
+    <p class="auth-switch">Already have an account? <a href="/login.html" id="login-link">Sign in</a></p>
+</main>
 
 <script src="/js/common.js"></script>
+<script src="/js/auth.js"></script>
 <script>
     (() => {
-        let role = (App.param('role') || '').toUpperCase() === 'ADMIN' ? 'ADMIN' : 'STUDENT';
-        const errorEl = document.getElementById('error');
-        const tabs = document.querySelectorAll('.role-tabs button');
         const $ = (id) => document.getElementById(id);
+        const USERNAME = /^[A-Za-z0-9_.]{3,30}$/;
+        const EMAIL = /^\S+@\S+\.\S+$/;
+        const STRENGTH = ['', 'Weak password', 'Fair password', 'Good password', 'Strong password'];
 
-        function setRole(r) {
-            role = r;
-            tabs.forEach((t) => t.classList.toggle('active', t.dataset.role === r));
-            document.body.classList.toggle('admin-mode', r === 'ADMIN');
-            $('title').textContent = r === 'ADMIN' ? 'Admin Registration' : 'Student Registration';
-            $('admin-key-field').classList.toggle('hidden', r !== 'ADMIN');
-            $('login-link').href = '/login.html' + (r === 'ADMIN' ? '?role=admin' : '');
-            errorEl.classList.add('hidden');
+        const role = Auth.initRoleSwitch((r) => {
+            const admin = r === 'ADMIN';
+            $('subtitle').textContent = admin
+                ? "You'll need the admin key from your institution."
+                : "Takes a minute. You'll go straight to the practice IDE.";
+            $('admin-key-field').classList.toggle('open', admin);
+            $('adminKey').tabIndex = admin ? 0 : -1;
+            $('login-link').href = '/login.html' + (admin ? '?role=admin' : '');
+        });
+        Auth.initPasswordFields();
+
+        function score(pw) {
+            if (!pw) return 0;
+            if (pw.length < 6) return 1;
+            let s = 1;
+            if (pw.length >= 10) s++;
+            if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
+            if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++;
+            else if (/\d|[^A-Za-z0-9]/.test(pw)) s += 0.5;
+            return Math.min(4, Math.floor(s));
         }
-        tabs.forEach((t) => t.addEventListener('click', () => setRole(t.dataset.role)));
-        setRole(role);
 
-        $('toggle-pw').addEventListener('click', (e) => {
-            const pw = $('password');
-            pw.type = pw.type === 'password' ? 'text' : 'password';
-            e.target.textContent = pw.type === 'password' ? 'Show' : 'Hide';
+        // Each check returns [ok, hint]; ok is null while the field is empty and untouched.
+        const checks = {
+            fullName: (v) => v.trim() ? [true, ''] : [false, 'Enter your full name.'],
+            username: (v) => USERNAME.test(v.trim()) ? [true, 'Looks good.'] : [false, '3–30 letters, digits, _ or .'],
+            email: (v) => EMAIL.test(v.trim()) ? [true, ''] : [false, 'Enter an email like name@college.edu.'],
+            password: (v) => v.length >= 6 ? [true, STRENGTH[score(v)]] : [false, 'Use at least 6 characters.'],
+            confirm: (v) => v && v === $('password').value ? [true, 'Passwords match.'] : [false, "Passwords don't match."],
+            adminKey: (v) => v ? [true, ''] : [false, 'Enter the admin key.'],
+        };
+        const touched = new Set();
+
+        function validate(id, force) {
+            const input = $(id);
+            const [ok, hint] = checks[id](input.value);
+            if (!force && !touched.has(id)) return ok;
+            Auth.setField(input, ok, hint);
+            return ok;
+        }
+
+        Object.keys(checks).forEach((id) => {
+            const input = $(id);
+            input.addEventListener('blur', () => { if (input.value) { touched.add(id); validate(id); } });
+            input.addEventListener('input', () => {
+                if (id === 'password') {
+                    $('strength').dataset.score = score(input.value);
+                    if (touched.has('confirm')) validate('confirm');
+                }
+                // Confirm gives live feedback as soon as you type in it.
+                if (id === 'confirm') touched.add(id);
+                if (touched.has(id)) validate(id);
+            });
         });
 
-        App.currentUser().then((u) => u && (location.href = '/'));
-
-        function fail(msg) {
-            errorEl.textContent = msg;
-            errorEl.classList.remove('hidden');
-        }
-
-        $('signup-form').addEventListener('submit', async (e) => {
+        $('signup-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            const fields = ['fullName', 'username', 'email', 'password', 'confirm'];
+            if (role() === 'ADMIN') fields.push('adminKey');
+            fields.forEach((id) => touched.add(id));
+            const bad = fields.filter((id) => !validate(id, true));
+            if (bad.length) {
+                Auth.showError(bad.length === 1 ? checks[bad[0]]($(bad[0]).value)[1] : 'Fix the highlighted fields to continue.');
+                $(bad[0]).focus();
+                return;
+            }
+            Auth.hideError();
             const body = {
                 fullName: $('fullName').value.trim(),
                 username: $('username').value.trim(),
                 email: $('email').value.trim(),
                 password: $('password').value,
-                role,
-                adminKey: role === 'ADMIN' ? $('adminKey').value : null,
+                role: role(),
+                adminKey: role() === 'ADMIN' ? $('adminKey').value : null,
             };
-            if (!body.fullName || !body.username || !body.email || !body.password) return fail('Please fill in all fields.');
-            if (!/^[A-Za-z0-9_.]{3,30}$/.test(body.username)) return fail('Username must be 3-30 letters, digits, "_" or ".".');
-            if (!/^\S+@\S+\.\S+$/.test(body.email)) return fail('Please enter a valid email address.');
-            if (body.password.length < 6) return fail('Password must be at least 6 characters.');
-            if (body.password !== $('confirm').value) return fail('Passwords do not match.');
-            if (role === 'ADMIN' && !body.adminKey) return fail('The admin registration key is required.');
-
-            const btn = $('submit');
-            btn.disabled = true;
-            btn.textContent = 'Creating account…';
-            try {
-                await App.api('/api/auth/signup', { method: 'POST', body });
-                location.href = '/';
-            } catch (err) {
-                fail(err.message);
-                btn.disabled = false;
-                btn.textContent = 'Create account';
-            }
+            Auth.submit($('submit'), { idle: 'Create account', loading: 'Creating account…', success: 'Account created' },
+                () => App.api('/api/auth/signup', { method: 'POST', body }));
         });
     })();
 </script>

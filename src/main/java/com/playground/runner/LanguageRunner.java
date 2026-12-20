@@ -1,6 +1,7 @@
 package com.playground.runner;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +13,17 @@ import java.util.Optional;
  * then run against many inputs (e.g. judging test cases).
  */
 public interface LanguageRunner {
+
+    /** Display order of languages in the UI. */
+    List<String> ORDER = List.of("java", "c", "cpp", "python", "javascript");
+
+    /** Sorts runners into {@link #ORDER}; unknown ids go last. */
+    static List<LanguageRunner> ordered(List<LanguageRunner> runners) {
+        return runners.stream().sorted(Comparator.comparingInt(r -> {
+            int i = ORDER.indexOf(r.id());
+            return i < 0 ? Integer.MAX_VALUE : i;
+        })).toList();
+    }
 
     String id();
 

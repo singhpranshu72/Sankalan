@@ -193,48 +193,184 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 #toast.show { opacity: 1; }
 #toast.error { background: var(--danger); }
 
-/* ============ Auth pages ============ */
+/* ============ Auth pages (sign in / sign up) ============ */
 body.auth {
-    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #60a5fa 100%);
-    align-items: center; justify-content: center; padding: 24px; min-height: 100%; height: auto;
-    transition: background .3s;
+    --auth-ink: #0E1B33;
+    --auth-muted: #5B6680;
+    --auth-accent: #2F5BEA;
+    --auth-accent-soft: rgba(47, 91, 234, .14);
+    --auth-ok: #1F9D6B;
+    --auth-bad: #D64545;
+    --auth-warn: #E8962E;
+    font-family: "Hind", "Segoe UI", system-ui, sans-serif;
+    color: var(--auth-ink);
+    /* Navy wash keeps the card readable; the photo shows through on the right. */
+    background:
+        linear-gradient(90deg, rgba(8, 24, 56, .45) 0%, rgba(8, 24, 56, .15) 55%, rgba(8, 24, 56, 0) 100%),
+        url("/images/auth-bg.jpg") center / cover no-repeat fixed,
+        #0b2545;
+    align-items: center; justify-content: center; padding: 32px 24px; min-height: 100%; height: auto;
 }
-body.auth.admin-mode { background: linear-gradient(135deg, #3b0764 0%, #6d28d9 50%, #a78bfa 100%); }
+body.auth.admin-mode {
+    --auth-accent: #7A3FE0;
+    --auth-accent-soft: rgba(122, 63, 224, .14);
+    background:
+        linear-gradient(90deg, rgba(59, 7, 100, .65) 0%, rgba(109, 40, 217, .35) 55%, rgba(109, 40, 217, .15) 100%),
+        url("/images/auth-bg.jpg") center / cover no-repeat fixed,
+        #3b0764;
+}
+/* On wide screens the card sits over the dark, code-themed left side of the image. */
+@media (min-width: 1000px) {
+    body.auth { align-items: flex-start; padding-left: 8vw; }
+}
 
 .auth-card {
-    background: #fff; width: 100%; max-width: 430px; border-radius: 14px; overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, .3);
+    position: relative; width: 100%; max-width: 420px; padding: 34px 34px 28px;
+    background: rgba(255, 255, 255, .92);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, .7); border-radius: 22px;
+    box-shadow: 0 30px 70px -20px rgba(4, 12, 32, .55);
+    overflow: hidden;
+    animation: auth-enter .55s cubic-bezier(.2, .8, .2, 1) both;
 }
-.auth-header { text-align: center; padding: 28px 28px 8px; }
-.auth-header .logo-circle {
-    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center;
-    background: var(--primary); color: #fff; font-weight: 800; font-size: 22px; transition: background .3s;
+/* Role-coloured bar along the top edge. */
+.auth-card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 5px;
+    background: var(--auth-accent); transition: background .35s;
 }
-.admin-mode .auth-header .logo-circle { background: var(--admin); }
-.auth-header .brand-name { font-size: 26px; font-weight: 800; letter-spacing: .02em; color: var(--primary); margin-bottom: 6px; }
-.admin-mode .auth-header .brand-name { color: var(--admin); }
-.auth-header h1 { font-size: 22px; margin-bottom: 4px; }
-.auth-header p { margin: 0; color: var(--muted); font-size: 14px; }
+.auth-card.shake { animation: auth-shake .42s cubic-bezier(.36, .07, .19, .97); }
 
-.role-tabs { display: flex; margin: 18px 28px 0; background: #f3f4f6; border-radius: 10px; padding: 4px; }
-.role-tabs button {
-    flex: 1; border: none; background: transparent; padding: 9px; border-radius: 8px; font-weight: 600;
-    font-size: 14px; cursor: pointer; color: var(--muted); font-family: inherit;
+/* Brand: the name is the one bold element. */
+.auth-brand { margin-bottom: 22px; }
+.auth-brand .mark {
+    display: block; font-family: inherit; font-weight: 700; letter-spacing: -.02em;
+    font-size: 40px; line-height: 1.05; color: var(--auth-accent); transition: color .35s;
 }
-.role-tabs button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
-.admin-mode .role-tabs button.active { color: var(--admin); }
 
-.auth-body { padding: 22px 28px 28px; }
-.auth-body .btn.block { padding: 11px; font-size: 15px; }
-.admin-mode .auth-body .btn.primary { background: var(--admin); }
-.admin-mode .auth-body .btn.primary:hover { background: var(--admin-dark); }
-.auth-footer { text-align: center; font-size: 14px; color: var(--muted); margin-top: 16px; }
+/* Student / Admin switch with a sliding thumb. */
+.role-switch {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr;
+    background: #EDF0F6; border-radius: 12px; padding: 4px; margin-bottom: 22px;
+}
+.role-switch .thumb {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+    background: #fff; border-radius: 9px; box-shadow: 0 2px 8px rgba(14, 27, 51, .12);
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+.role-switch[data-role="ADMIN"] .thumb { transform: translateX(100%); }
+.role-switch button {
+    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; background: none; padding: 10px 8px; border-radius: 9px; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; color: var(--auth-muted); transition: color .25s;
+}
+.role-switch button svg { width: 18px; height: 18px; }
+.role-switch button[aria-selected="true"] { color: var(--auth-accent); }
+.role-switch button:focus-visible { outline: 2px solid var(--auth-accent); outline-offset: 2px; }
 
-.password-wrap { position: relative; }
-.password-wrap input { padding-right: 60px; }
-.password-wrap button {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: none;
-    color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+.auth-title h1 { font-size: 26px; font-weight: 700; line-height: 1.2; margin: 0 0 4px; }
+.auth-title p { margin: 0 0 22px; color: var(--auth-muted); font-size: 15px; line-height: 1.45; }
+
+/* Inputs with icon and floating label. */
+.f-group { margin-bottom: 14px; }
+.f-control { position: relative; }
+.f-control > svg.f-icon {
+    position: absolute; left: 14px; top: 50%; width: 19px; height: 19px; transform: translateY(-50%);
+    color: #8A93A8; pointer-events: none; transition: color .2s;
+}
+.f-control input {
+    width: 100%; height: 56px; padding: 22px 46px 6px 44px; font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.2;
+    color: var(--auth-ink); background: #fff; border: 1.5px solid #D9DEE8; border-radius: 12px;
+    outline: none; box-shadow: none; transition: border-color .2s, box-shadow .2s;
+}
+.f-control label {
+    position: absolute; left: 44px; top: 50%; transform: translateY(-50%); transform-origin: left center;
+    font-size: 15px; color: #7A8399; pointer-events: none;
+    transition: top .18s ease, transform .18s ease, color .18s;
+}
+.f-control input:focus + label,
+.f-control input:not(:placeholder-shown) + label { top: 17px; transform: translateY(-50%) scale(.78); color: var(--auth-muted); }
+.f-control input:focus { border-color: var(--auth-accent); box-shadow: 0 0 0 4px var(--auth-accent-soft); }
+.f-control input:focus + label { color: var(--auth-accent); }
+.f-control:focus-within > svg.f-icon { color: var(--auth-accent); }
+.f-control input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text-fill-color: var(--auth-ink); }
+.f-group.valid .f-control input { border-color: var(--auth-ok); }
+.f-group.invalid .f-control input { border-color: var(--auth-bad); }
+.f-group.invalid .f-control > svg.f-icon { color: var(--auth-bad); }
+
+.f-control .pw-toggle {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px;
+    display: grid; place-items: center; border: 0; border-radius: 9px; background: none; color: #7A8399; cursor: pointer;
+}
+.f-control .pw-toggle:hover { background: #F1F3F8; color: var(--auth-ink); }
+.f-control .pw-toggle:focus-visible { outline: 2px solid var(--auth-accent); }
+.f-control .pw-toggle svg { width: 19px; height: 19px; }
+.f-control .pw-toggle .eye-off { display: none; }
+.f-control .pw-toggle[aria-pressed="true"] .eye { display: none; }
+.f-control .pw-toggle[aria-pressed="true"] .eye-off { display: block; }
+
+.f-hint { min-height: 0; font-size: 13px; line-height: 1.35; margin: 6px 2px 0; color: var(--auth-muted); }
+.f-hint:empty { display: none; }
+.f-group.invalid .f-hint { color: var(--auth-bad); }
+.f-group.valid .f-hint { color: var(--auth-ok); }
+.f-hint.warn { color: #B26A10 !important; }
+
+/* Password strength meter (sign-up). */
+.strength { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 8px 2px 0; }
+.strength span { height: 4px; border-radius: 4px; background: #E3E7EF; transition: background .25s; }
+.strength[data-score="1"] span:nth-child(-n+1) { background: var(--auth-bad); }
+.strength[data-score="2"] span:nth-child(-n+2) { background: var(--auth-warn); }
+.strength[data-score="3"] span:nth-child(-n+3) { background: #4FA86B; }
+.strength[data-score="4"] span { background: var(--auth-ok); }
+
+/* Admin key field opens smoothly when the Admin role is picked. */
+.f-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .25s; }
+.f-reveal > div { overflow: hidden; }
+.f-reveal.open { grid-template-rows: 1fr; opacity: 1; }
+
+/* Error message. */
+.auth-error {
+    display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; margin-bottom: 16px;
+    background: #FDF0F0; border: 1px solid #F3C9C9; border-radius: 12px; color: #A12F2F; font-size: 14px; line-height: 1.4;
+}
+.auth-error svg { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; }
+.auth-error.hidden { display: none; }
+
+/* Submit button with loading and success states. */
+.auth-submit {
+    position: relative; width: 100%; height: 52px; margin-top: 8px; border: 0; border-radius: 12px; cursor: pointer;
+    font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1; color: #fff; background: var(--auth-accent);
+    box-shadow: 0 10px 22px -10px var(--auth-accent);
+    transition: background .35s, transform .15s, box-shadow .2s, filter .2s;
+}
+.auth-submit:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.auth-submit:active:not(:disabled) { transform: translateY(0); }
+.auth-submit:focus-visible { outline: 3px solid var(--auth-accent-soft); outline-offset: 2px; }
+.auth-submit:disabled { cursor: default; }
+.auth-submit .spinner {
+    display: none; width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px;
+    border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%;
+    animation: auth-spin .7s linear infinite;
+}
+.auth-submit.loading .spinner { display: inline-block; }
+.auth-submit.success { background: var(--auth-ok); box-shadow: 0 10px 22px -10px var(--auth-ok); }
+
+.auth-switch { margin: 18px 0 0; font-size: 15px; color: var(--auth-muted); }
+.auth-switch a { color: var(--auth-accent); font-weight: 600; transition: color .35s; }
+
+@keyframes auth-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes auth-shake {
+    10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); }
+}
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 480px) {
+    .auth-card { padding: 28px 22px 24px; border-radius: 18px; }
+    .auth-brand .mark { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .auth-card, .auth-card.shake, .auth-submit .spinner { animation: none; }
+    .role-switch .thumb, .f-control label, .f-reveal, .auth-submit { transition: none; }
 }
 
 /* ============ IDE (home page) ============ */

@@ -4,90 +4,89 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign in · Sankalan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body class="auth">
-<div class="auth-card">
-    <div class="auth-header">
-        <div class="logo-circle">&lt;/&gt;</div>
-        <div class="brand-name">Sankalan</div>
-        <h1 id="title">Student Login</h1>
-        <p>Online Examination &amp; Code Practice Portal</p>
+<main class="auth-card">
+    <div class="auth-brand">
+        <span class="mark">Sankalan</span>
     </div>
 
-    <div class="role-tabs" role="tablist">
-        <button type="button" data-role="STUDENT" class="active">Student</button>
-        <button type="button" data-role="ADMIN">Admin</button>
+    <div class="role-switch" role="tablist" aria-label="Account type">
+        <span class="thumb" aria-hidden="true"></span>
+        <button type="button" role="tab" data-role="STUDENT" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+            Student
+        </button>
+        <button type="button" role="tab" data-role="ADMIN" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            Admin
+        </button>
     </div>
 
-    <form class="auth-body" id="login-form" novalidate>
-        <div id="error" class="error-box hidden"></div>
-        <label class="field">
-            <span>Username or Email</span>
-            <input type="text" id="login" autocomplete="username" required autofocus>
-        </label>
-        <label class="field">
-            <span>Password</span>
-            <div class="password-wrap">
-                <input type="password" id="password" autocomplete="current-password" required>
-                <button type="button" id="toggle-pw">Show</button>
+    <div class="auth-title">
+        <h1>Sign in</h1>
+        <p id="subtitle">Pick up your tests and coding practice where you left off.</p>
+    </div>
+
+    <form id="login-form" novalidate>
+        <div id="error" class="auth-error hidden" role="alert"></div>
+        <div class="f-group">
+            <div class="f-control">
+                <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <input type="text" id="login" placeholder=" " autocomplete="username" required autofocus>
+                <label for="login">Username or email</label>
             </div>
-        </label>
-        <button type="submit" class="btn primary block" id="submit">Sign In</button>
-        <div class="auth-footer">
-            Don't have an account? <a href="/signup.html" id="signup-link">Sign up</a>
         </div>
+        <div class="f-group">
+            <div class="f-control">
+                <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <input type="password" id="password" placeholder=" " autocomplete="current-password" required data-caps="pw-hint">
+                <label for="password">Password</label>
+                <button type="button" class="pw-toggle" data-for="password" aria-pressed="false" aria-label="Show password">
+                    <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.1M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>
+                </button>
+            </div>
+            <p class="f-hint" id="pw-hint" aria-live="polite"></p>
+        </div>
+        <button type="submit" class="auth-submit" id="submit"><span class="spinner" aria-hidden="true"></span><span class="label">Sign in</span></button>
     </form>
-</div>
+    <p class="auth-switch">New here? <a href="/signup.html" id="signup-link">Create an account</a></p>
+</main>
 
 <script src="/js/common.js"></script>
+<script src="/js/auth.js"></script>
 <script>
     (() => {
-        let role = (App.param('role') || '').toUpperCase() === 'ADMIN' ? 'ADMIN' : 'STUDENT';
-        const errorEl = document.getElementById('error');
-        const tabs = document.querySelectorAll('.role-tabs button');
-
-        function setRole(r) {
-            role = r;
-            tabs.forEach((t) => t.classList.toggle('active', t.dataset.role === r));
-            document.body.classList.toggle('admin-mode', r === 'ADMIN');
-            document.getElementById('title').textContent = r === 'ADMIN' ? 'Admin Login' : 'Student Login';
-            document.getElementById('signup-link').href = '/signup.html' + (r === 'ADMIN' ? '?role=admin' : '');
-            errorEl.classList.add('hidden');
-        }
-        tabs.forEach((t) => t.addEventListener('click', () => setRole(t.dataset.role)));
-        setRole(role);
-
-        document.getElementById('toggle-pw').addEventListener('click', (e) => {
-            const pw = document.getElementById('password');
-            pw.type = pw.type === 'password' ? 'text' : 'password';
-            e.target.textContent = pw.type === 'password' ? 'Show' : 'Hide';
+        const $ = (id) => document.getElementById(id);
+        const role = Auth.initRoleSwitch((r) => {
+            $('subtitle').textContent = r === 'ADMIN'
+                ? 'Manage subjects, questions and coding problems.'
+                : 'Pick up your tests and coding practice where you left off.';
+            $('signup-link').href = '/signup.html' + (r === 'ADMIN' ? '?role=admin' : '');
         });
+        Auth.initPasswordFields();
 
-        // Already signed in? Go straight home. (Also issues the CSRF cookie.)
-        App.currentUser().then((u) => u && (location.href = '/'));
+        ['login', 'password'].forEach((id) => $(id).addEventListener('input', () => Auth.setField($(id), null)));
 
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
+        $('login-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const login = document.getElementById('login').value.trim();
-            const password = document.getElementById('password').value;
+            const login = $('login').value.trim();
+            const password = $('password').value;
+            if (!login) Auth.setField($('login'), false);
+            if (!password) Auth.setField($('password'), false);
             if (!login || !password) {
-                errorEl.textContent = 'Please enter your username/email and password.';
-                errorEl.classList.remove('hidden');
+                Auth.showError('Enter your username or email and your password.');
+                (login ? $('password') : $('login')).focus();
                 return;
             }
-            const btn = document.getElementById('submit');
-            btn.disabled = true;
-            btn.textContent = 'Signing in…';
-            try {
-                await App.api('/api/auth/login', { method: 'POST', body: { login, password, role } });
-                location.href = '/';
-            } catch (err) {
-                errorEl.textContent = err.message;
-                errorEl.classList.remove('hidden');
-                btn.disabled = false;
-                btn.textContent = 'Sign In';
-            }
+            Auth.hideError();
+            Auth.submit($('submit'), { idle: 'Sign in', loading: 'Signing in…', success: 'Signed in' },
+                () => App.api('/api/auth/login', { method: 'POST', body: { login, password, role: role() } }));
         });
     })();
 </script>

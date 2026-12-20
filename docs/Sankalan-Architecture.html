@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sankalan: Architecture, APIs and Compiler Engine</title>
+<style>
+    @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1b2236; margin: 0; }
+    h1, h2, h3, h4 { color: #0E1B33; line-height: 1.25; }
+    h1 { font-size: 26pt; margin: 0 0 6px; }
+    h2 { font-size: 16pt; margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #2F5BEA; break-after: avoid; }
+    h3 { font-size: 12.5pt; margin: 18px 0 6px; break-after: avoid; }
+    h4 { font-size: 11pt; margin: 12px 0 4px; break-after: avoid; }
+    p { margin: 0 0 8px; }
+    ul, ol { margin: 0 0 8px; padding-left: 20px; }
+    li { margin-bottom: 3px; }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: #EEF1F7; padding: 1px 4px; border-radius: 3px; }
+    pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.4pt; line-height: 1.4; background: #0E1B33; color: #E6ECF8;
+          padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; break-inside: avoid; margin: 6px 0 10px; }
+    pre.seq { white-space: pre; font-size: 6.9pt; word-break: normal; }
+    pre .c { color: #8FA3C7; }
+    pre .k { color: #9CC1FF; }
+    .file { font-family: Consolas, monospace; font-size: 8.5pt; color: #5B6680; margin: 8px 0 -2px; }
+    table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.3pt; break-inside: auto; }
+    th, td { border: 1px solid #D5DBE7; padding: 5px 7px; text-align: left; vertical-align: top; }
+    th { background: #E9EEF9; color: #0E1B33; }
+    tr { break-inside: avoid; }
+    td code { font-size: 8.4pt; }
+    .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+    .cover .brand { font-size: 44pt; font-weight: 700; color: #2F5BEA; letter-spacing: -1px; }
+    .cover .sub { font-size: 15pt; color: #3a4560; margin-top: 4px; }
+    .cover .meta { margin-top: 40px; color: #5B6680; font-size: 10.5pt; }
+    .toc { break-after: page; }
+    .toc ol { font-size: 11pt; line-height: 1.9; }
+    .note, .warn, .ok { border-radius: 6px; padding: 8px 11px; margin: 8px 0 12px; break-inside: avoid; }
+    .note { background: #EEF3FF; border-left: 4px solid #2F5BEA; }
+    .warn { background: #FFF4E5; border-left: 4px solid #E8962E; }
+    .ok   { background: #EAF7F1; border-left: 4px solid #1F9D6B; }
+    .proposed { display: inline-block; font-size: 8pt; font-weight: 700; color: #7A3FE0; border: 1px solid #7A3FE0; border-radius: 3px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
+    .method { font-family: Consolas, monospace; font-weight: 700; font-size: 8.4pt; }
+    .GET { color: #1F7A50; } .POST { color: #2F5BEA; } .PUT { color: #B26A10; } .DELETE { color: #C03535; }
+    /* Diagrams */
+    .diagram { border: 1px solid #D5DBE7; border-radius: 8px; padding: 12px; margin: 8px 0 14px; break-inside: avoid; background: #FAFBFE; }
+    .layer { border: 1.5px solid #2F5BEA; border-radius: 6px; padding: 6px 10px; margin: 0 auto; background: #fff; text-align: center; }
+    .layer b { color: #0E1B33; }
+    .layer small { display: block; color: #5B6680; font-size: 8.5pt; }
+    .arrow { text-align: center; color: #2F5BEA; font-size: 12pt; line-height: 1.1; margin: 2px 0; }
+    .row { display: flex; gap: 8px; justify-content: center; }
+    .row .layer { flex: 1; margin: 0; }
+    .layer.ext { border-color: #7A3FE0; }
+    .layer.db { border-color: #1F9D6B; }
+    .flow { counter-reset: step; list-style: none; padding: 0; }
+    .flow li { counter-increment: step; position: relative; padding: 5px 8px 5px 34px; border: 1px solid #D5DBE7; border-radius: 6px; margin-bottom: 4px; background: #fff; break-inside: avoid; }
+    .flow li::before { content: counter(step); position: absolute; left: 8px; top: 5px; width: 18px; height: 18px; border-radius: 50%; background: #2F5BEA; color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 18px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .small { font-size: 9pt; color: #5B6680; }
+</style>
+</head>
+<body>
+
+<!-- ============ Cover ============ -->
+<section class="cover">
+    <div class="brand">Sankalan</div>
+    <div class="sub">Online exam and coding practice portal</div>
+    <h1 style="margin-top:28px">Architecture, APIs and Compiler Engine</h1>
+    <p style="font-size:12pt;color:#3a4560;max-width:150mm">How the system is built, every REST endpoint, how user code is compiled and run,
+        the limits that apply today, how the system behaves under heavy load, and how to scale and harden the compiler.</p>
+    <div class="meta">
+        Version 1.0.0 &nbsp;|&nbsp; December 2026<br>
+        Spring Boot 4.0 &nbsp;|&nbsp; Java 21+ &nbsp;|&nbsp; MySQL 8.4<br>
+        Repository: github.com/singhpranshu72/Sankalan
+    </div>
+</section>
+
+<!-- ============ Contents ============ -->
+<section class="toc">
+    <h2>Contents</h2>
+    <ol>
+        <li>System overview</li>
+        <li>Architecture</li>
+        <li>Data model</li>
+        <li>Security model</li>
+        <li>REST API reference</li>
+        <li>Compiler engine: how code is compiled and run</li>
+        <li>Coding judge</li>
+        <li>Limits and boundaries</li>
+        <li>Behaviour with thousands of concurrent users</li>
+        <li>Overcoming the compiler challenges</li>
+        <li>Recommended roadmap</li>
+        <li>Appendix: configuration reference</li>
+    </ol>
+</section>
+
+<!-- ============ 1. Overview ============ -->
+<h2>1. System overview</h2>
+<p>Sankalan is a web application with three areas:</p>
+<ul>
+    <li><b>Practice IDE (home page).</b> Any signed-in user picks a language, writes code, gives optional input (stdin) and runs it. The server compiles and executes the code and returns the output.</li>
+    <li><b>MCQ tests.</b> Admins create subjects and multiple-choice questions. Students take timed tests per subject and see a scored review.</li>
+    <li><b>Coding problems.</b> Admins create topics and problems with sample and hidden test cases. Students submit solutions, which the judge compiles once and runs against every test case to give a verdict (Accepted, Wrong Answer and so on).</li>
+</ul>
+<p>There are two roles: <b>STUDENT</b> and <b>ADMIN</b>. Admin sign-up requires an admin key configured on the server.</p>
+
+<h3>Technology stack</h3>
+<table>
+    <tr><th style="width:26%">Layer</th><th>Technology</th></tr>
+    <tr><td>Runtime</td><td>Java 21+ (runs on a JDK, which is required for the embedded Java compiler)</td></tr>
+    <tr><td>Framework</td><td>Spring Boot 4.0.0: Spring Web MVC, Spring Security 7, Spring Data JPA (Hibernate 7.1), Bean Validation, Jackson 3</td></tr>
+    <tr><td>Database</td><td>MySQL 8.4 through the <code>mysql-connector-j</code> driver and the HikariCP connection pool</td></tr>
+    <tr><td>Web server</td><td>Embedded Tomcat on port 8080</td></tr>
+    <tr><td>Frontend</td><td>Plain HTML, CSS and JavaScript served from <code>src/main/resources/static</code>; Monaco editor (the VS Code editor) from a CDN, with a plain textarea fallback</td></tr>
+    <tr><td>Compilers and interpreters</td><td>OpenJDK <code>javac</code> through <code>javax.tools</code> (Java), GCC/G++ (C/C++), CPython 3 (Python), Node.js (JavaScript)</td></tr>
+    <tr><td>Build and tests</td><td>Maven; JUnit 5 with Spring Boot Test (end-to-end HTTP tests against a separate <code>sankalan_test</code> database)</td></tr>
+</table>
+
+<!-- ============ 2. Architecture ============ -->
+<h2>2. Architecture</h2>
+<p>Sankalan is a <b>layered monolith</b>: one Spring Boot process serves the static pages, the REST API and the code-execution engine. Compilers run as <b>child processes</b> of the server.</p>
+
+<div class="diagram">
+    <div class="layer ext"><b>Browser</b><small>HTML/CSS/JS pages, Monaco editor, <code>App.api()</code> fetch wrapper (session cookie + CSRF header)</small></div>
+    <div class="arrow">&#8595; HTTPS / JSON</div>
+    <div class="layer"><b>Spring Security filter chain</b><small>session authentication, CSRF check, role rules (<code>/api/admin/**</code> needs ADMIN)</small></div>
+    <div class="arrow">&#8595;</div>
+    <div class="layer"><b>Controllers</b> (<code>controller</code>)<small>AuthController, PlaygroundController, SubjectController, McqController, CodingController, ApiExceptionHandler</small></div>
+    <div class="arrow">&#8595; DTOs (<code>dto</code>)</div>
+    <div class="layer"><b>Services</b> (<code>service</code>)<small>AuthService, SubjectService, McqService, CodingService, JudgeService, CodeExecutionService</small></div>
+    <div class="arrow">&#8595;</div>
+    <div class="row">
+        <div class="layer db"><b>Repositories</b> (<code>repository</code>)<small>Spring Data JPA over entities in <code>model</code></small></div>
+        <div class="layer"><b>Compiler engine</b><small><code>runner</code> (one class per language) + <code>executor</code> (ProcessExecutor)</small></div>
+    </div>
+    <div class="row" style="margin-top:2px">
+        <div class="arrow" style="flex:1">&#8595; JDBC</div>
+        <div class="arrow" style="flex:1">&#8595; child processes</div>
+    </div>
+    <div class="row">
+        <div class="layer db"><b>MySQL 8.4</b><small>database <code>sankalan</code></small></div>
+        <div class="layer ext"><b>Toolchains</b><small>javac (in-process), java, gcc, g++, python, node</small></div>
+    </div>
+</div>
+
+<h3>Package layout</h3>
+<table>
+    <tr><th style="width:24%">Package (<code>com.playground.*</code>)</th><th>Responsibility</th></tr>
+    <tr><td><code>config</code></td><td><code>PlaygroundProperties</code> (typed settings: timeouts, limits, toolchain paths, admin key) and <code>DataSeeder</code> (demo subjects, questions and problems on an empty database)</td></tr>
+    <tr><td><code>controller</code></td><td>REST endpoints; <code>ApiExceptionHandler</code> turns exceptions into <code>{"error": "..."}</code> JSON with the right HTTP status</td></tr>
+    <tr><td><code>service</code></td><td>Business logic and transactions; <code>CodeExecutionService</code> and <code>JudgeService</code> make up the compiler front door</td></tr>
+    <tr><td><code>repository</code></td><td>Spring Data JPA interfaces, including JPQL queries such as "problems this user has solved"</td></tr>
+    <tr><td><code>model</code></td><td>JPA entities (User, Subject, McqQuestion, McqAttempt, CodingProblem, TestCase, CodingSubmission) and enums (Role, SubjectType, Difficulty, Verdict)</td></tr>
+    <tr><td><code>dto</code></td><td>Request and response records grouped by feature: <code>auth</code>, <code>subject</code>, <code>mcq</code>, <code>coding</code>, <code>execution</code></td></tr>
+    <tr><td><code>security</code></td><td><code>SecurityConfig</code>, <code>AppUserPrincipal</code>, <code>AppUserDetailsService</code> (log in by username or email)</td></tr>
+    <tr><td><code>runner</code></td><td><code>LanguageRunner</code> interface, <code>AbstractProcessRunner</code> base class, and Java, C, C++, Python and JavaScript runners</td></tr>
+    <tr><td><code>executor</code></td><td><code>ProcessExecutor</code>: starts a process, feeds stdin, captures bounded output, enforces the timeout</td></tr>
+    <tr><td><code>exception</code></td><td>NotFound (404), Unauthorized (401), Forbidden (403), TooBusy (429)</td></tr>
+</table>
+
+<h3>Request lifecycle (example: Run in the IDE)</h3>
+<ol class="flow">
+    <li>The browser sends <code>POST /api/execute</code> with <code>{language, code, stdin}</code>, the <code>JSESSIONID</code> cookie and the <code>X-XSRF-TOKEN</code> header.</li>
+    <li>Spring Security restores the user from the HTTP session and checks the CSRF token. Unauthenticated calls get <b>401</b>.</li>
+    <li><code>PlaygroundController</code> validates the body (<code>@NotBlank</code> language and code) and calls <code>CodeExecutionService.execute()</code>.</li>
+    <li>The service checks the language, toolchain, code size and a free execution slot, then creates a temporary working directory.</li>
+    <li>The language runner writes the source file and compiles it. If compilation fails, the compiler messages are returned.</li>
+    <li><code>ProcessExecutor</code> runs the program with stdin, a wall-clock timeout and capped output, and the status is worked out: SUCCESS, RUNTIME_ERROR or TIMEOUT.</li>
+    <li>The temporary directory is deleted, the slot is released and <code>ExecutionResult</code> JSON is returned.</li>
+</ol>
+<p class="small">The HTTP request thread is held for the whole compile-and-run; the call is synchronous.</p>
+
+<!-- ============ 3. Data model ============ -->
+<h2>3. Data model</h2>
+<p>Tables are created and updated by Hibernate (<code>spring.jpa.hibernate.ddl-auto=update</code>). Foreign keys use <code>ON DELETE CASCADE</code>, so deleting a subject removes its questions, problems, test cases, attempts and submissions. Long text columns (code, test input and expected output) are <code>MEDIUMTEXT</code> (up to 16 MB).</p>
+<table>
+    <tr><th style="width:22%">Table</th><th>Key columns</th><th style="width:30%">Relations</th></tr>
+    <tr><td><code>users</code></td><td>id, username (unique), email (unique), full_name, password_hash (BCrypt), role</td><td>Owns attempts and submissions</td></tr>
+    <tr><td><code>subjects</code></td><td>id, name, description, type (MCQ or CODING), created_at</td><td>Parent of questions or problems</td></tr>
+    <tr><td><code>mcq_questions</code></td><td>id, question_text, option_a to option_d, correct_option, explanation</td><td>subject_id &#8594; subjects</td></tr>
+    <tr><td><code>mcq_attempts</code></td><td>id, correct, wrong, unattempted, total, time_taken_seconds, submitted_at</td><td>user_id, subject_id</td></tr>
+    <tr><td><code>coding_problems</code></td><td>id, title, description (statement, formats, constraints), difficulty</td><td>subject_id &#8594; subjects</td></tr>
+    <tr><td><code>coding_test_cases</code></td><td>id, input, expected_output (MEDIUMTEXT), sample flag</td><td>problem_id &#8594; coding_problems</td></tr>
+    <tr><td><code>coding_submissions</code></td><td>id, language, code (MEDIUMTEXT), verdict, passed, total, submitted_at</td><td>user_id, problem_id</td></tr>
+</table>
+
+<!-- ============ 4. Security ============ -->
+<h2>4. Security model</h2>
+<ul>
+    <li><b>Authentication:</b> session based. <code>POST /api/auth/login</code> uses Spring's <code>AuthenticationManager</code> and stores the security context in the HTTP session (<code>HttpSessionSecurityContextRepository</code>). Passwords are hashed with <b>BCrypt</b>.</li>
+    <li><b>Role check at login:</b> the selected role (Student or Admin) must match the account's role.</li>
+    <li><b>Admin sign-up:</b> requires <code>playground.admin-signup-key</code>, compared in constant time (<code>MessageDigest.isEqual</code>). Leaving the key empty disables admin sign-up.</li>
+    <li><b>CSRF:</b> <code>csrf.spa()</code>. The server sets an <code>XSRF-TOKEN</code> cookie and every state-changing request must echo it in the <code>X-XSRF-TOKEN</code> header (done by <code>App.api()</code>).</li>
+    <li><b>Authorisation:</b> public pages are login, sign-up and static assets; <code>/api/admin/**</code> needs ROLE_ADMIN; everything else needs a signed-in user. API calls without a session get <b>401</b>, page requests are redirected to <code>/login.html</code>.</li>
+    <li><b>Answer secrecy:</b> students never receive correct MCQ options before submitting, and never see hidden test-case data, only pass or fail per hidden case.</li>
+    <li><b>Secrets:</b> the database password and admin key live in a git-ignored <code>application-local.properties</code> or in environment variables.</li>
+</ul>
+
+<!-- ============ 5. API reference ============ -->
+<h2>5. REST API reference</h2>
+<p>All endpoints use JSON. Errors are returned as <code>{"error": "message"}</code>. Status codes: 400 validation or bad input, 401 not signed in, 403 wrong role or bad CSRF token, 404 not found, 429 compiler busy.</p>
+
+<h3>5.1 Authentication: <code>/api/auth</code></h3>
+<table>
+    <tr><th style="width:9%">Method</th><th style="width:28%">Path</th><th style="width:11%">Access</th><th>Description</th></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/auth/me</code></td><td>Public</td><td>Current user, or 401 if not signed in. Also issues the CSRF cookie.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/auth/signup</code></td><td>Public</td><td>Body <code>{fullName, username, email, password, role, adminKey}</code>. Creates the account and signs it in.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/auth/login</code></td><td>Public</td><td>Body <code>{login, password, role}</code>; <code>login</code> is a username or email.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/auth/logout</code></td><td>User</td><td>Ends the session (returns 200).</td></tr>
+</table>
+
+<h3>5.2 Compiler / IDE</h3>
+<table>
+    <tr><th style="width:9%">Method</th><th style="width:28%">Path</th><th style="width:11%">Access</th><th>Description</th></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/languages</code></td><td>User</td><td>Supported languages: <code>{id, name, version, editorMode, available, template}</code>.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/execute</code></td><td>User</td><td>Body <code>{language, code, stdin}</code>. Compiles and runs once. Returns <code>{status, compileOutput, stdout, stderr, exitCode, compileTimeMs, runTimeMs}</code>.</td></tr>
+</table>
+<pre><span class="c">// POST /api/execute</span>
+{ "language": "python", "code": "print(int(input()) * 2)", "stdin": "21" }
+
+<span class="c">// 200 OK</span>
+{ "status": "SUCCESS", "compileOutput": "", "stdout": "42\n", "stderr": "",
+  "exitCode": 0, "compileTimeMs": 0, "runTimeMs": 61 }</pre>
+
+<h3>5.3 Subjects (shared by MCQ and Coding)</h3>
+<table>
+    <tr><th style="width:9%">Method</th><th style="width:34%">Path</th><th style="width:11%">Access</th><th>Description</th></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/subjects?type=MCQ|CODING</code></td><td>User</td><td>Subjects of a type with counts (and the user's progress).</td></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/subjects/{id}</code></td><td>User</td><td>One subject.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/admin/subjects</code></td><td>Admin</td><td>Create: <code>{name, description, type}</code>.</td></tr>
+    <tr><td class="method PUT">PUT</td><td><code>/api/admin/subjects/{id}</code></td><td>Admin</td><td>Update.</td></tr>
+    <tr><td class="method DELETE">DELETE</td><td><code>/api/admin/subjects/{id}</code></td><td>Admin</td><td>Delete, along with everything under it (cascade).</td></tr>
+</table>
+
+<h3>5.4 MCQ</h3>
+<table>
+    <tr><th style="width:9%">Method</th><th style="width:40%">Path</th><th style="width:11%">Access</th><th>Description</th></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/admin/mcq/subjects/{subjectId}/questions</code></td><td>Admin</td><td>All questions with answers.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/admin/mcq/subjects/{subjectId}/questions</code></td><td>Admin</td><td>Add a question.</td></tr>
+    <tr><td class="method PUT">PUT</td><td><code>/api/admin/mcq/questions/{id}</code></td><td>Admin</td><td>Edit a question.</td></tr>
+    <tr><td class="method DELETE">DELETE</td><td><code>/api/admin/mcq/questions/{id}</code></td><td>Admin</td><td>Delete a question.</td></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/mcq/subjects/{subjectId}/test</code></td><td>User</td><td>Start a test: questions without answers, plus a time limit of 60 s per question.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/mcq/subjects/{subjectId}/submit</code></td><td>User</td><td>Submit answers; returns the score and a per-question review with explanations.</td></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/mcq/subjects/{subjectId}/attempts</code></td><td>User</td><td>The user's past attempts.</td></tr>
+</table>
+
+<h3>5.5 Coding problems</h3>
+<table>
+    <tr><th style="width:9%">Method</th><th style="width:42%">Path</th><th style="width:11%">Access</th><th>Description</th></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/coding/subjects/{subjectId}/problems</code></td><td>User</td><td>Problem list with a solved flag.</td></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/coding/problems/{id}</code></td><td>User</td><td>Problem statement and sample test cases only.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/coding/problems/{id}/submit</code></td><td>User</td><td>Body <code>{language, code}</code>. Judged against all test cases; returns <code>{verdict, passed, total, compileOutput, results[]}</code>. Saved as a submission.</td></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/coding/problems/{id}/submissions</code></td><td>User</td><td>The user's submissions for the problem.</td></tr>
+    <tr><td class="method GET">GET</td><td><code>/api/admin/coding/problems/{id}</code></td><td>Admin</td><td>Problem with all test cases, hidden ones included.</td></tr>
+    <tr><td class="method POST">POST</td><td><code>/api/admin/coding/subjects/{subjectId}/problems</code></td><td>Admin</td><td>Create a problem with its test cases.</td></tr>
+    <tr><td class="method PUT">PUT</td><td><code>/api/admin/coding/problems/{id}</code></td><td>Admin</td><td>Update a problem; its test cases are replaced.</td></tr>
+    <tr><td class="method DELETE">DELETE</td><td><code>/api/admin/coding/problems/{id}</code></td><td>Admin</td><td>Delete a problem.</td></tr>
+</table>
+
+<!-- ============ 6. Compiler engine ============ -->
+<h2>6. Compiler engine: how code is compiled and run</h2>
+<p>The engine is built from four pieces, each with one job:</p>
+<table>
+    <tr><th style="width:26%">Component</th><th>Job</th></tr>
+    <tr><td><code>LanguageRunner</code></td><td>Contract for a language: id, name, editor mode, starter template, version detection, and <code>compile()</code>, which returns the command to run the program.</td></tr>
+    <tr><td><code>AbstractProcessRunner</code></td><td>Shared logic for external toolchains: write the source file, run the compile command, clean server paths out of the messages.</td></tr>
+    <tr><td><code>ProcessExecutor</code></td><td>Runs any command with stdin, a timeout and capped output. This is where the time and output limits are enforced.</td></tr>
+    <tr><td><code>CodeExecutionService</code></td><td>Front door: validation, the concurrency limit, the temporary directory, compile once and run many times, cleanup.</td></tr>
+</table>
+
+<h3>6.1 The plug-in contract</h3>
+<p>Every Spring bean that implements <code>LanguageRunner</code> is picked up automatically, so adding a language means adding one class. Compiling and running are separate steps so that a judged program is compiled <b>once</b> and run against many test cases.</p>
+<div class="file">runner/LanguageRunner.java</div>
+<pre><span class="k">public interface</span> LanguageRunner {
+    String id();                         <span class="c">// "java", "c", "cpp", "python", "javascript"</span>
+    String displayName();
+    String editorMode();                 <span class="c">// Monaco language id</span>
+    String template();                   <span class="c">// starter code for the IDE</span>
+    Optional&lt;String&gt; detectVersion();    <span class="c">// empty = toolchain not installed</span>
+
+    <span class="c">/** Writes the source into workDir and compiles it (no-op for interpreted languages). */</span>
+    CompileResult compile(String code, Path workDir) <span class="k">throws</span> Exception;
+
+    <span class="k">record</span> CompileResult(<span class="k">boolean</span> success, String output, <span class="k">long</span> timeMs, List&lt;String&gt; runCommand) {}
+}</pre>
+
+<h3>6.2 Supported languages</h3>
+<table>
+    <tr><th style="width:13%">Language</th><th style="width:28%">Compile step</th><th style="width:30%">Run command</th><th>Notes</th></tr>
+    <tr><td>Java</td><td>In-process <code>javax.tools.JavaCompiler</code> (OpenJDK javac)</td><td><code>java -Xmx256m -Xss16m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -cp &lt;dir&gt; &lt;Class&gt;</code></td><td>Class name is detected from the source (public class, record, enum or interface); defaults to <code>Main</code>. Runs in a separate JVM.</td></tr>
+    <tr><td>C</td><td><code>gcc -O2 -Wall main.c -o main -lm</code></td><td><code>./main</code></td><td>Math library linked.</td></tr>
+    <tr><td>C++</td><td><code>g++ -O2 -Wall main.cpp -o main</code></td><td><code>./main</code></td><td></td></tr>
+    <tr><td>Python 3</td><td>none</td><td><code>python -u main.py</code></td><td>Unbuffered output; UTF-8 forced; no <code>.pyc</code> files written.</td></tr>
+    <tr><td>JavaScript</td><td>none</td><td><code>node main.js</code></td><td></td></tr>
+</table>
+<p>Toolchain paths can be overridden with <code>playground.commands.gcc</code>, <code>gpp</code>, <code>python</code> and <code>node</code>. At startup each runner's <code>detectVersion()</code> is probed once, in parallel. Missing toolchains are reported as unavailable in <code>/api/languages</code>, and requests for them are rejected with 400.</p>
+
+<h3>6.3 External toolchains (C, C++, Python, JavaScript)</h3>
+<div class="file">runner/AbstractProcessRunner.java</div>
+<pre><span class="k">public</span> CompileResult compile(String code, Path workDir) <span class="k">throws</span> Exception {
+    Path source = workDir.resolve(sourceFileName());           <span class="c">// main.c / main.cpp / main.py / main.js</span>
+    Files.writeString(source, code);
+
+    List&lt;String&gt; compile = compileCommand(source, workDir);
+    <span class="k">if</span> (compile == <span class="k">null</span>) {                                    <span class="c">// interpreted: nothing to compile</span>
+        <span class="k">return new</span> CompileResult(<span class="k">true</span>, "", 0, runCommand(source, workDir));
+    }
+    ProcessResult c = executor.run(compile, workDir, <span class="k">null</span>, props.compileTimeoutSeconds());
+    String output = cleanPaths((c.stdout() + c.stderr()).strip(), workDir); <span class="c">// hide server temp paths</span>
+    <span class="k">if</span> (c.timedOut()) <span class="k">return new</span> CompileResult(<span class="k">false</span>, "Compilation timed out", c.elapsedMs(), <span class="k">null</span>);
+    <span class="k">boolean</span> ok = c.exitCode() == 0;
+    <span class="k">return new</span> CompileResult(ok, output, c.elapsedMs(), ok ? runCommand(source, workDir) : <span class="k">null</span>);
+}</pre>
+<div class="file">runner/CppRunner.java</div>
+<pre><span class="k">protected</span> List&lt;String&gt; compileCommand(Path source, Path workDir) {
+    <span class="k">return</span> List.of(gpp(), "-O2", "-Wall", source.getFileName().toString(), "-o", exe("main"));
+}
+<span class="k">protected</span> List&lt;String&gt; runCommand(Path source, Path workDir) {
+    <span class="k">return</span> List.of(workDir.resolve(exe("main")).toString());   <span class="c">// main.exe on Windows</span>
+}</pre>
+
+<h3>6.4 Java: embedded OpenJDK compiler</h3>
+<p>Java does not start a <code>javac</code> process. It calls the compiler that ships inside the JDK through the standard <code>javax.tools</code> API. That avoids starting a JVM just to compile, so compiles are fast. The compiled bytecode is then run in a <b>separate JVM</b> with a 256 MB heap limit, so user code cannot crash or exhaust the server's own JVM.</p>
+<div class="file">runner/JavaRunner.java</div>
+<pre><span class="k">private final</span> JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();  <span class="c">// null on a JRE</span>
+
+<span class="k">public</span> CompileResult compile(String code, Path workDir) <span class="k">throws</span> Exception {
+    String className = findMainClass(code);                 <span class="c">// "public class Foo" -&gt; Foo.java</span>
+    Path source = workDir.resolve(className + ".java");
+    Files.writeString(source, code);
+
+    StringWriter diagnostics = <span class="k">new</span> StringWriter();
+    <span class="k">boolean</span> ok;
+    <span class="k">try</span> (StandardJavaFileManager fm = compiler.getStandardFileManager(<span class="k">null</span>, <span class="k">null</span>, UTF_8)) {
+        var units = fm.getJavaFileObjects(source.toFile());
+        var options = List.of("-d", workDir.toString(), "-encoding", "UTF-8", "-proc:none");
+        ok = compiler.getTask(diagnostics, fm, <span class="k">null</span>, options, <span class="k">null</span>, units).call();
+    }
+    <span class="k">if</span> (!ok) <span class="k">return new</span> CompileResult(<span class="k">false</span>, cleanPaths(diagnostics.toString(), workDir), ms, <span class="k">null</span>);
+
+    String java = Path.of(System.getProperty("java.home"), "bin", exe("java")).toString();
+    <span class="k">return new</span> CompileResult(<span class="k">true</span>, warnings, ms, List.of(java,
+            "-Xmx256m", "-Xss16m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1",
+            "-Dfile.encoding=UTF-8", "-cp", workDir.toString(), className));
+}</pre>
+<p class="small"><code>-proc:none</code> disables annotation processors (no arbitrary code at compile time). <code>-XX:TieredStopAtLevel=1</code> and SerialGC make short programs start faster. <code>-Xss16m</code> allows deep recursion.</p>
+
+<h3>6.5 ProcessExecutor: time, input and output control</h3>
+<div class="file">executor/ProcessExecutor.java</div>
+<pre><span class="k">public</span> ProcessResult run(List&lt;String&gt; command, Path workDir, String stdin, <span class="k">int</span> timeoutSeconds) <span class="k">throws</span> IOException {
+    ProcessBuilder pb = <span class="k">new</span> ProcessBuilder(command).directory(workDir.toFile());
+    pb.environment().put("PYTHONIOENCODING", "utf-8");
+    Process process = pb.start();
+
+    <span class="c">// stdout and stderr are drained concurrently so the child never blocks on a full pipe</span>
+    CompletableFuture&lt;String&gt; out = CompletableFuture.supplyAsync(() -&gt; drain(process.getInputStream()));
+    CompletableFuture&lt;String&gt; err = CompletableFuture.supplyAsync(() -&gt; drain(process.getErrorStream()));
+    CompletableFuture.runAsync(() -&gt; feed(process.getOutputStream(), stdin));   <span class="c">// write stdin, then close</span>
+
+    <span class="k">boolean</span> finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS);
+    <span class="k">if</span> (!finished) {                                           <span class="c">// time limit exceeded</span>
+        process.descendants().forEach(ProcessHandle::destroyForcibly);   <span class="c">// kill child processes too</span>
+        process.destroyForcibly();
+    }
+    String stdout = out.completeOnTimeout("", 2, TimeUnit.SECONDS).join();
+    String stderr = err.completeOnTimeout("", 2, TimeUnit.SECONDS).join();
+    <span class="k">return new</span> ProcessResult(finished ? process.exitValue() : -1, stdout, stderr, !finished, elapsedMs);
+}
+
+<span class="c">/** Reads the whole stream but keeps only the first maxOutputBytes (64 KB). */</span>
+<span class="k">private</span> String drain(InputStream in) {
+    ... <span class="k">while</span> ((n = in.read(chunk)) != -1) {
+            <span class="k">int</span> room = maxOutputBytes - buf.size();
+            <span class="k">if</span> (room &gt; 0) buf.write(chunk, 0, Math.min(n, room));
+            <span class="k">if</span> (n &gt; room) truncated = <span class="k">true</span>;
+        }
+    <span class="k">return</span> truncated ? text + "\n... [output truncated]" : text;
+}</pre>
+<p>Draining continues after the cap is reached, with the extra bytes thrown away. Otherwise a program printing in an endless loop would fill the operating-system pipe, block, and only stop at the timeout.</p>
+
+<h3>6.6 CodeExecutionService: the front door</h3>
+<div class="file">service/CodeExecutionService.java</div>
+<pre><span class="k">private final</span> Semaphore slots = <span class="k">new</span> Semaphore(props.maxConcurrentRuns());   <span class="c">// default 4</span>
+
+<span class="k">public</span> BatchResult runAll(String language, String code, List&lt;String&gt; inputs) {
+    LanguageRunner runner = requireRunner(language, code);  <span class="c">// known language, installed, size limit</span>
+    <span class="k">if</span> (!slots.tryAcquire()) {                                <span class="c">// no queue: fail fast</span>
+        <span class="k">throw new</span> TooBusyException("Server is busy running other programs, please retry in a moment"); <span class="c">// HTTP 429</span>
+    }
+    Path workDir = <span class="k">null</span>;
+    <span class="k">try</span> {
+        workDir = Files.createTempDirectory("playground-");   <span class="c">// isolated directory per request</span>
+        CompileResult compile = runner.compile(code, workDir);
+        <span class="k">if</span> (!compile.success()) <span class="k">return new</span> BatchResult(<span class="k">false</span>, compile.output(), compile.timeMs(), List.of());
+
+        List&lt;ExecutionResult&gt; runs = <span class="k">new</span> ArrayList&lt;&gt;();
+        <span class="k">boolean</span> skip = <span class="k">false</span>;
+        <span class="k">for</span> (String input : inputs) {                         <span class="c">// compile once, run once per input</span>
+            <span class="k">if</span> (skip) { runs.add(<span class="k">null</span>); <span class="k">continue</span>; }              <span class="c">// after a timeout the rest are SKIPPED</span>
+            ExecutionResult r = runOnce(compile.runCommand(), workDir, input);
+            runs.add(r);
+            skip = r.status() == Status.TIMEOUT;
+        }
+        <span class="k">return new</span> BatchResult(<span class="k">true</span>, compile.output(), compile.timeMs(), runs);
+    } <span class="k">finally</span> {
+        slots.release();
+        deleteQuietly(workDir);                               <span class="c">// remove source, binaries, class files</span>
+    }
+}</pre>
+<p>Status mapping in <code>runOnce</code>: the process timed out &#8594; <b>TIMEOUT</b> (with "Time limit exceeded (10s)" added to stderr); exit code 0 &#8594; <b>SUCCESS</b>; any other exit code &#8594; <b>RUNTIME_ERROR</b>. A failed compile returns <b>COMPILATION_ERROR</b> with the compiler messages, and an unexpected exception returns <b>INTERNAL_ERROR</b>.</p>
+
+<h3>6.7 End-to-end sequence</h3>
+<pre class="seq">Browser                Controller               CodeExecutionService     Runner                   ProcessExecutor    OS
+   | POST /api/execute |                        |                        |                        |                  |
+   |------------------&gt;| execute(req)           |                        |                        |                  |
+   |                   |-----------------------&gt;| validate, tryAcquire   |                        |                  |
+   |                   |                        | createTempDirectory    |                        |                  |
+   |                   |                        |-----------------------&gt;| compile(code, dir)     |                  |
+   |                   |                        |                        |-- gcc / g++ -----------&gt;| start compiler   |
+   |                   |                        |&lt;-- CompileResult -------|                        |                  |
+   |                   |                        |-- run(cmd, stdin, 10s) |------------------------&gt;| start, feed stdin|
+   |                   |                        |                        |                        | wait or kill     |
+   |                   |                        |&lt;-- ProcessResult (stdout, stderr, exit, timeout)|                  |
+   |                   |                        | release slot, cleanup  |                        |                  |
+   |&lt;------------------| ExecutionResult JSON   |                        |                        |                  |</pre>
+
+<!-- ============ 7. Judge ============ -->
+<h2>7. Coding judge</h2>
+<p><code>JudgeService</code> sends all of a problem's test-case inputs to <code>runAll()</code> (one compile, N runs) and compares each output with the expected output.</p>
+<div class="file">service/JudgeService.java</div>
+<pre>Verdict v = <span class="k">switch</span> (r.status()) {
+    <span class="k">case</span> SUCCESS       -&gt; outputsMatch(t.getExpectedOutput(), r.stdout()) ? ACCEPTED : WRONG_ANSWER;
+    <span class="k">case</span> TIMEOUT       -&gt; TIME_LIMIT_EXCEEDED;
+    <span class="k">case</span> RUNTIME_ERROR -&gt; RUNTIME_ERROR;
+    <span class="k">default</span>            -&gt; INTERNAL_ERROR;
+};
+
+<span class="c">/** Ignores trailing spaces on each line, trailing blank lines and CRLF vs LF. */</span>
+<span class="k">private static</span> String normalize(String s) {
+    String[] lines = s.replace("\r\n", "\n").replace('\r', '\n').split("\n", -1);
+    StringBuilder sb = <span class="k">new</span> StringBuilder();
+    <span class="k">for</span> (String line : lines) sb.append(line.stripTrailing()).append('\n');
+    <span class="k">return</span> sb.toString().strip();
+}</pre>
+<ul>
+    <li>The overall verdict is the <b>first</b> failing verdict. If every case passes it is ACCEPTED; a failed compile gives COMPILATION_ERROR.</li>
+    <li>For sample cases the student sees the input, expected output, their output and stderr. Hidden cases show only the status and time.</li>
+    <li>After the first time-out the remaining cases are marked SKIPPED. This saves compute against infinite loops.</li>
+    <li>Each submission is stored in <code>coding_submissions</code> with its verdict and passed/total counts.</li>
+</ul>
+
+<!-- ============ 8. Limits ============ -->
+<h2>8. Limits and boundaries</h2>
+<h3>8.1 Limits enforced today</h3>
+<table>
+    <tr><th style="width:30%">Limit</th><th style="width:17%">Default</th><th>Where and how</th></tr>
+    <tr><td>Compile time (gcc/g++)</td><td>20 s</td><td><code>playground.compile-timeout-seconds</code>; compiler process killed</td></tr>
+    <tr><td>Run time per execution / test case</td><td>10 s wall clock</td><td><code>playground.run-timeout-seconds</code>; process tree force-killed</td></tr>
+    <tr><td>Output captured per stream</td><td>64 KB (stdout and stderr each)</td><td><code>playground.max-output-bytes</code>; rest discarded with a "[output truncated]" marker</td></tr>
+    <tr><td>Source code size</td><td>100,000 characters</td><td><code>playground.max-code-length</code>; 400 if exceeded</td></tr>
+    <tr><td>Simultaneous executions (whole server)</td><td>4</td><td><code>playground.max-concurrent-runs</code>; semaphore, extra requests get 429 at once</td></tr>
+    <tr><td>Java heap / thread stack</td><td>256 MB / 16 MB</td><td>JVM flags <code>-Xmx256m -Xss16m</code> (Java only)</td></tr>
+    <tr><td>Working directory</td><td>One temporary folder per request</td><td>Deleted after the run</td></tr>
+    <tr><td>Stored code / test data size</td><td>16 MB per field</td><td>MySQL <code>MEDIUMTEXT</code></td></tr>
+</table>
+
+<h3>8.2 Known gaps and risks</h3>
+<div class="warn"><b>No sandbox.</b> User programs run as ordinary child processes, with the same operating-system user, file-system access and network access as the Sankalan server. A malicious program could read or delete files the server can reach, open network connections, or start other programs. This is acceptable on a trusted local machine or classroom LAN, but it is <b>not safe for a public deployment</b>. See section 10.1.</div>
+<table>
+    <tr><th style="width:30%">Gap</th><th>Effect</th></tr>
+    <tr><td>No memory limit for C, C++, Python or JavaScript</td><td>A program allocating in a loop can use all of the machine's RAM before the 10 s timeout ends it.</td></tr>
+    <tr><td>No process-count limit</td><td>A fork bomb can spawn processes faster than <code>descendants().destroyForcibly()</code> can kill them, freezing the host.</td></tr>
+    <tr><td>Wall-clock time, not CPU time</td><td>On a busy machine a correct but slow solution can hit TIME_LIMIT_EXCEEDED, so verdicts can vary with load.</td></tr>
+    <tr><td>Java compile has no timeout</td><td><code>javac</code> runs inside the server JVM, so <code>compile-timeout-seconds</code> does not apply to it. Pathological source (for example deeply nested generics) can occupy a server thread and execution slot for a long time and use server heap.</td></tr>
+    <tr><td>Output reading uses the shared ForkJoin pool</td><td><code>CompletableFuture.supplyAsync()</code> without an executor runs on the JVM's common pool (CPU cores minus 1 threads). Each run blocks 2 to 3 of those threads while reading pipes. With several runs at once on a small machine the readers can queue up: a chatty program then stalls on a full pipe, or its output is lost by the 2 s <code>completeOnTimeout("")</code>. It also starves anything else using the common pool, such as parallel streams.</td></tr>
+    <tr><td>No stdin size limit</td><td><code>stdin</code> in <code>/api/execute</code> is only limited by the HTTP request size.</td></tr>
+    <tr><td>Synchronous requests</td><td>The HTTP thread waits for the whole compile and run. A judged submission takes up to 20 s + N &times; 10 s, so a slow client or proxy may time out first.</td></tr>
+    <tr><td>No per-user rate limit</td><td>One user can repeatedly take all 4 slots.</td></tr>
+    <tr><td>Fail-fast 429 instead of a queue</td><td>When busy, users must retry by hand.</td></tr>
+    <tr><td>Windows file locks</td><td>A just-killed <code>main.exe</code> may still be locked, so its temp folder is left for the OS to clean up later.</td></tr>
+    <tr><td>Single node only</td><td>Sessions live in server memory, and the concurrency limit is per process.</td></tr>
+</table>
+
+<!-- ============ 9. Thousands of users ============ -->
+<h2>9. Behaviour with thousands of concurrent users</h2>
+<h3>9.1 What happens today</h3>
+<p>Suppose 1,000 students press <b>Run</b> or <b>Submit</b> within the same few seconds, on one server with the default settings:</p>
+<ol class="flow">
+    <li>Tomcat accepts the connections (200 worker threads by default; extra connections wait in the accept queue).</li>
+    <li>Each request reaches <code>CodeExecutionService</code>. The first <b>4</b> get an execution slot.</li>
+    <li>The other <b>~996</b> fail <code>slots.tryAcquire()</code> and get <b>HTTP 429 "Server is busy running other programs, please retry in a moment"</b> within milliseconds. Nothing is queued.</li>
+    <li>The browser shows that message and students retry, which creates bursts of retries.</li>
+    <li>MCQ tests, page loads and other API calls keep working, because the semaphore only guards code execution. They share the server's CPU with the running programs, though, and the database pool has 10 connections (HikariCP default).</li>
+</ol>
+
+<h3>9.2 Throughput estimate (one server, 4 slots)</h3>
+<table>
+    <tr><th>Workload</th><th>Typical time per request</th><th>Throughput with 4 slots</th><th>Time to serve 1,000 requests</th></tr>
+    <tr><td>Python / JavaScript run</td><td>~0.1 to 0.3 s</td><td>~15 to 40 per second</td><td>~25 to 70 s (if clients retried perfectly)</td></tr>
+    <tr><td>C/C++ compile + run</td><td>~0.5 to 1.5 s</td><td>~3 to 8 per second</td><td>~2 to 5 minutes</td></tr>
+    <tr><td>Java compile + run (new JVM)</td><td>~0.8 to 2 s</td><td>~2 to 5 per second</td><td>~3 to 8 minutes</td></tr>
+    <tr><td>Submission with 5 test cases (C++)</td><td>~1 to 3 s</td><td>~1.5 to 4 per second</td><td>~4 to 11 minutes</td></tr>
+</table>
+<p class="small">These are estimates for a typical 4 to 8 core machine; measure on your own hardware. Many 429s mean the server is shedding load: it stays up, but students wait.</p>
+
+<h3>9.3 Why not just raise <code>max-concurrent-runs</code> to 1,000?</h3>
+<ul>
+    <li><b>Memory:</b> each Java run is a new JVM (up to 256 MB heap plus ~50 to 100 MB overhead). 1,000 at once would need around 300 GB of RAM. C, C++, Python and Node programs have no cap at all.</li>
+    <li><b>CPU:</b> with more runnable programs than cores, every program slows down. Because the time limit is wall-clock, correct solutions would start failing with TIME_LIMIT_EXCEEDED.</li>
+    <li><b>Threads:</b> each run holds a Tomcat thread plus 2 to 3 pipe-reader threads from a pool of only cores-1 threads (section 8.2).</li>
+    <li><b>The OS:</b> thousands of processes, pipes and temp folders hit per-user process and file-handle limits.</li>
+</ul>
+<div class="note"><b>Rule of thumb:</b> set <code>max-concurrent-runs</code> to roughly the number of CPU cores (or cores &minus; 1) and make sure RAM is at least slots &times; the per-program memory limit. To serve more users, add machines (workers) rather than slots per machine.</div>
+
+<!-- ============ 10. Overcoming challenges ============ -->
+<h2>10. Overcoming the compiler challenges</h2>
+<p>Items marked <span class="proposed">PROPOSED</span> are not implemented yet; the code is an outline of how to build them.</p>
+
+<h3>10.1 Sandbox every execution <span class="proposed">PROPOSED</span></h3>
+<p>This is the most important change before any public deployment. Run each program in a throw-away, locked-down container or jail:</p>
+<table>
+    <tr><th style="width:24%">Option</th><th>What it gives</th></tr>
+    <tr><td>Docker (+ gVisor <code>runsc</code>)</td><td>Separate file system, no network, memory, CPU and process limits, a non-root user. gVisor adds a kernel-level isolation layer.</td></tr>
+    <tr><td>nsjail / isolate (Linux)</td><td>Lightweight jails used by competitive-programming judges (IOI, Codeforces-style). Much faster to start than Docker; precise CPU-time and memory limits through cgroups.</td></tr>
+    <tr><td>Judge0 or Piston (self-hosted, open source)</td><td>Complete execution engines with a REST API, 40+ languages, sandboxing and queues built in. Sankalan could call them instead of running processes itself; the <code>LanguageRunner</code> interface makes this a contained change.</td></tr>
+    <tr><td>Windows</td><td>Job Objects limit memory, CPU and process count. In practice it is easier to run the workers on Linux.</td></tr>
+</table>
+<pre><span class="c"># What a sandboxed run looks like (Docker CLI equivalent)</span>
+docker run --rm --network none --read-only --tmpfs /tmp:size=16m \
+  --memory 256m --memory-swap 256m --cpus 1 --pids-limit 64 \
+  --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges \
+  -v /work/abc123:/code:ro  sankalan/gcc:13  timeout 10s /code/main &lt; input.txt</pre>
+<p>A <code>SandboxedProcessExecutor</code> could wrap the existing commands in this form. Runners and services would stay the same.</p>
+
+<h3>10.2 Resource limits even without containers <span class="proposed">PROPOSED</span></h3>
+<ul>
+    <li><b>Linux:</b> start programs through <code>prlimit</code> or <code>ulimit</code>: <code>--as=268435456</code> (memory), <code>--cpu=10</code> (CPU seconds), <code>--nproc=32</code> (fork bombs), <code>--fsize=1048576</code> (file size).</li>
+    <li>Measure <b>CPU time</b> instead of wall time so verdicts don't depend on load (cgroups <code>cpu.stat</code>, or <code>ProcessHandle.info().totalCpuDuration()</code>).</li>
+    <li>Run Python with <code>-I</code> (isolated mode) and Node with <code>--max-old-space-size</code>.</li>
+    <li>Cap the <code>stdin</code> size and the number and size of test cases.</li>
+</ul>
+
+<h3>10.3 Fix the two engine issues found in this review</h3>
+<p>Give pipe reading its own thread pool, so it never competes for the shared ForkJoin pool. Virtual threads (Java 21+) are ideal for blocking I/O:</p>
+<pre><span class="c">// ProcessExecutor - proposed fix</span>
+<span class="k">private final</span> ExecutorService io = Executors.newVirtualThreadPerTaskExecutor();
+
+CompletableFuture&lt;String&gt; out = CompletableFuture.supplyAsync(() -&gt; drain(process.getInputStream()), io);
+CompletableFuture&lt;String&gt; err = CompletableFuture.supplyAsync(() -&gt; drain(process.getErrorStream()), io);
+CompletableFuture.runAsync(() -&gt; feed(process.getOutputStream(), stdin), io);</pre>
+<p>Put a time limit on in-process Java compilation, or compile Java as an external <code>javac</code> process like the other languages so the existing compile timeout and sandbox apply:</p>
+<pre>Future&lt;Boolean&gt; task = compileExecutor.submit(() -&gt; compiler.getTask(...).call());
+<span class="k">try</span> { ok = task.get(props.compileTimeoutSeconds(), TimeUnit.SECONDS); }
+<span class="k">catch</span> (TimeoutException e) { task.cancel(<span class="k">true</span>); <span class="k">return new</span> CompileResult(<span class="k">false</span>, "Compilation timed out", ...); }</pre>
+<p class="small">javac does not always respond to interruption, which is another reason to move Java compilation out of the server process.</p>
+
+<h3>10.4 Queue and worker architecture <span class="proposed">PROPOSED</span></h3>
+<p>For thousands of users, separate <b>accepting</b> work from <b>doing</b> it. The web server only queues jobs and returns at once; a pool of worker machines takes jobs from the queue at their own pace.</p>
+<div class="diagram">
+    <div class="row">
+        <div class="layer ext"><b>Browsers</b><small>submit, then wait for the result over SSE/WebSocket or by polling</small></div>
+    </div>
+    <div class="arrow">&#8595; POST /api/execute &#8594; 202 Accepted {jobId}</div>
+    <div class="row">
+        <div class="layer"><b>Sankalan web nodes &times; N</b><small>stateless; sessions in Redis (Spring Session); per-user rate limit</small></div>
+    </div>
+    <div class="arrow">&#8595; enqueue job</div>
+    <div class="row">
+        <div class="layer db"><b>Queue</b><small>Redis Streams / RabbitMQ / Kafka</small></div>
+        <div class="layer db"><b>MySQL</b><small>submissions, verdicts</small></div>
+        <div class="layer db"><b>Redis</b><small>sessions, job status, rate limits</small></div>
+    </div>
+    <div class="arrow">&#8595; workers pull jobs (one per free CPU core)</div>
+    <div class="row">
+        <div class="layer ext"><b>Execution workers &times; M</b><small>sandboxed runs (section 10.1); autoscaled on queue length</small></div>
+    </div>
+</div>
+<p>Why this works:</p>
+<ul>
+    <li><b>No more 429 storms.</b> Bursts wait in the queue, and users see "Queued, position 37" instead of an error.</li>
+    <li><b>Fault isolation.</b> A runaway program can only hurt a worker, never the web tier or the database.</li>
+    <li><b>Elastic.</b> Add workers when the queue grows (for example Kubernetes with KEDA on queue length) and remove them when idle.</li>
+    <li><b>Fair.</b> Separate queues or priorities for exams and practice, with per-user limits.</li>
+</ul>
+<pre><span class="c">// Web tier - proposed</span>
+@PostMapping("/api/execute")
+<span class="k">public</span> ResponseEntity&lt;JobAccepted&gt; execute(@Valid @RequestBody ExecutionRequest req, @AuthenticationPrincipal AppUserPrincipal user) {
+    rateLimiter.check(user.getId());                              <span class="c">// e.g. Bucket4j: 10 runs / minute</span>
+    String jobId = jobQueue.enqueue(<span class="k">new</span> Job(user.getId(), req));    <span class="c">// Redis Stream / RabbitMQ</span>
+    <span class="k">return</span> ResponseEntity.accepted().body(<span class="k">new</span> JobAccepted(jobId));
+}
+
+<span class="c">// Worker - proposed (separate Spring Boot app, same runner/executor packages)</span>
+@RabbitListener(queues = "executions", concurrency = "#{T(Runtime).getRuntime().availableProcessors()}")
+<span class="k">public void</span> handle(Job job) {
+    ExecutionResult result = sandboxedExecutionService.execute(job.request());
+    jobStore.complete(job.id(), result);                          <span class="c">// pushes the result to the browser via SSE</span>
+}</pre>
+
+<h3>10.5 Capacity planning</h3>
+<p>Workers needed &asymp; arrival rate &times; average execution time &divide; target utilisation.</p>
+<div class="ok"><b>Example:</b> an exam where 1,000 students each submit about once a minute gives ~16.7 jobs per second. At an average of 1.5 s per judged submission that is about 25 busy slots; at 70% utilisation about <b>36 slots</b>. That is roughly 5 workers with 8 cores each, or 9 with 4 cores. During practice hours far fewer are needed, which is what autoscaling is for.</div>
+
+<h3>10.6 Other optimisations</h3>
+<ul>
+    <li><b>Result cache:</b> key the result by a hash of language, code and input. Identical "Hello World" runs, or resubmissions of the same code, return instantly.</li>
+    <li><b>Faster Java:</b> keep the in-process compiler (but sandboxed in the worker), use Class Data Sharing (<code>-Xshare</code>) or AppCDS archives to start JVMs faster, and consider a warm pool of pre-started JVMs inside the sandbox.</li>
+    <li><b>Reuse compiled binaries</b> when the same code is judged again, for example after a test case is added.</li>
+    <li><b>Run test cases in parallel</b> on a worker with spare cores, while still compiling only once.</li>
+    <li><b>Front-end debounce:</b> disable Run while a job is pending, and retry 429s automatically with exponential back-off and jitter.</li>
+    <li><b>Monitoring:</b> Spring Boot Actuator plus Micrometer metrics for queue length, slot usage, run times per language and verdict counts, with Prometheus and Grafana dashboards and alerts.</li>
+    <li><b>Database:</b> index <code>coding_submissions(user_id, problem_id)</code>, tune the HikariCP pool, and add a read replica for leaderboards and history.</li>
+</ul>
+
+<!-- ============ 11. Roadmap ============ -->
+<h2>11. Recommended roadmap</h2>
+<table>
+    <tr><th style="width:12%">Phase</th><th style="width:28%">Goal</th><th>Work</th></tr>
+    <tr><td><b>1</b> (small)</td><td>Make the current engine robust</td><td>Dedicated or virtual-thread executor for pipe I/O; Java compile timeout; stdin size limit; per-user rate limit; slot count matched to CPU cores; automatic retry with back-off in the UI.</td></tr>
+    <tr><td><b>2</b></td><td>Safe for public use</td><td>Linux deployment; nsjail, isolate or Docker sandbox with memory, CPU-time, process and network limits; run as an unprivileged user.</td></tr>
+    <tr><td><b>3</b></td><td>Scale to thousands of users</td><td>Job queue plus separate worker service; asynchronous API (202 + SSE/polling); Spring Session on Redis; several web nodes behind a load balancer; autoscaled workers.</td></tr>
+    <tr><td><b>4</b></td><td>Operate with confidence</td><td>Metrics, dashboards and alerts; load tests (Gatling or k6) at the expected exam peak; result caching; capacity reviews before exams.</td></tr>
+</table>
+
+<!-- ============ 12. Appendix ============ -->
+<h2>12. Appendix: configuration reference</h2>
+<div class="file">src/main/resources/application.properties</div>
+<pre>server.port=8080
+spring.config.import=optional:file:./application-local.properties   <span class="c"># git-ignored secrets</span>
+spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/sankalan?createDatabaseIfNotExist=true&amp;serverTimezone=UTC}
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD:}
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.open-in-view=false
+
+playground.compile-timeout-seconds=20
+playground.run-timeout-seconds=10
+playground.max-output-bytes=65536
+playground.max-concurrent-runs=4
+playground.max-code-length=100000
+playground.admin-signup-key=${ADMIN_SIGNUP_KEY:}
+<span class="c"># Optional toolchain overrides</span>
+<span class="c"># playground.commands.gcc=C:/MinGW/bin/gcc.exe</span>
+<span class="c"># playground.commands.gpp=g++   playground.commands.python=python3   playground.commands.node=node</span></pre>
+
+<h3>Adding a new language (example: Go)</h3>
+<pre>@Component
+<span class="k">public class</span> GoRunner <span class="k">extends</span> AbstractProcessRunner {
+    <span class="k">public</span> GoRunner(ProcessExecutor e, PlaygroundProperties p) { <span class="k">super</span>(e, p); }
+    @Override <span class="k">public</span> String id() { <span class="k">return</span> "go"; }
+    @Override <span class="k">public</span> String displayName() { <span class="k">return</span> "Go"; }
+    @Override <span class="k">public</span> String editorMode() { <span class="k">return</span> "go"; }
+    @Override <span class="k">protected</span> String sourceFileName() { <span class="k">return</span> "main.go"; }
+    @Override <span class="k">protected</span> List&lt;String&gt; versionCommand() { <span class="k">return</span> List.of("go", "version"); }
+    @Override <span class="k">protected</span> List&lt;String&gt; compileCommand(Path src, Path dir) { <span class="k">return</span> List.of("go", "build", "-o", exe("main"), "main.go"); }
+    @Override <span class="k">protected</span> List&lt;String&gt; runCommand(Path src, Path dir) { <span class="k">return</span> List.of(dir.resolve(exe("main")).toString()); }
+    @Override <span class="k">public</span> String template() { <span class="k">return</span> "package main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(\"Hello from Go!\") }\n"; }
+}</pre>
+<p>Spring registers the bean automatically. It appears in <code>/api/languages</code> once <code>go version</code> succeeds at startup, with no other changes needed.</p>
+
+</body>
+</html>

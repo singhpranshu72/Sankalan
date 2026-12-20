@@ -2,8 +2,11 @@ package com.playground.controller;
 
 import com.playground.exception.ForbiddenException;
 import com.playground.exception.NotFoundException;
+import com.playground.exception.EngineUnavailableException;
 import com.playground.exception.TooBusyException;
 import com.playground.exception.UnauthorizedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,6 +21,8 @@ import java.util.stream.Collectors;
 /** Maps exceptions to JSON error bodies of the form {"error": "..."}. */
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException e) {
@@ -55,6 +60,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(TooBusyException.class)
     public ResponseEntity<Map<String, String>> busy(TooBusyException e) {
         return error(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+    }
+
+    @ExceptionHandler(EngineUnavailableException.class)
+    public ResponseEntity<Map<String, String>> engineDown(EngineUnavailableException e) {
+        log.warn("Code execution engine unavailable: {}", e.getMessage());
+        return error(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     private static ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {

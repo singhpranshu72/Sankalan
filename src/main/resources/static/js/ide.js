@@ -55,13 +55,18 @@
     for (const l of languages) {
         const opt = document.createElement('option');
         opt.value = l.id;
-        opt.textContent = l.available ? l.name : `${l.name} (not installed)`;
+        opt.textContent = l.available ? l.name : `${l.name} (unavailable)`;
         opt.disabled = !l.available;
         langSelect.appendChild(opt);
     }
     const saved = localStorage.getItem('playground.language');
     const initial = languages.find((l) => l.id === saved && l.available) || languages.find((l) => l.available);
-    if (initial) selectLanguage(initial.id);
+    if (initial) {
+        selectLanguage(initial.id);
+    } else {
+        RunOutput.setStatus(panel.statusEl, 'error', 'Unavailable');
+        panel.outputEl.textContent = 'Code execution is unavailable right now. ' + (languages[0] ? languages[0].version : '');
+    }
 
     langSelect.addEventListener('change', () => selectLanguage(langSelect.value));
     runBtn.addEventListener('click', run);
